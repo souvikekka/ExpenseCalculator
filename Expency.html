@@ -1,0 +1,1302 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Expency</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#102d25">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: fixed forest-green sidebar beside a scrolling household ledger; phones get a slide-out drawer and a bottom tab bar */
+:root{
+  --bg:#f6f7f2;--surface:#ffffff;--surface-2:#f6f8f3;--surface-3:#edf4ed;
+  --ink:#172b24;--muted:#66766d;--line:#e4e9e2;--line-2:#eff2ed;
+  --brand:#174b39;--brand-2:#24694d;--on-brand:#ffffff;
+  --lime:#c8f169;--on-lime:#173a2c;
+  --mint:#e3f1e6;--chip-bg:#e4f3e7;--chip-ink:#20683f;
+  --warn-bg:#fff2dc;--warn-ink:#8f5b0c;
+  --pos:#2a7a4f;--neg:#c2433a;--neg-bg:#fdeceb;
+  --side:#102d25;--side-hover:#21483a;--side-card:#1b4033;--side-line:#315748;--side-ink:#b9c9c0;--side-label:#8fa79a;--side-strong:#ffffff;
+  --hero:#153f30;
+  --bar:#d8e9dc;--bar-on:#24694d;
+  --scrim:rgba(10,30,22,.6);
+  --shadow:0 12px 35px rgba(25,55,40,.07);--shadow-pop:0 24px 64px rgba(7,27,18,.26);
+  --focus:#3f8a60;--ring:#d6ecdc;
+  --font-display:'Manrope','Segoe UI',system-ui,sans-serif;
+  --font-body:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1612;--surface:#14201b;--surface-2:#192822;--surface-3:#1d3229;
+  --ink:#e3ebe6;--muted:#93a69b;--line:#24362e;--line-2:#1c2c25;
+  --brand:#2a8259;--brand-2:#33996a;--on-brand:#ffffff;
+  --lime:#c8f169;--on-lime:#173a2c;
+  --mint:#1d3a2d;--chip-bg:#1b3a2b;--chip-ink:#9ad8b0;
+  --warn-bg:#352812;--warn-ink:#f0c274;
+  --pos:#6ccf95;--neg:#f2877d;--neg-bg:#3a1f1c;
+  --side:#09130f;--side-hover:#173629;--side-card:#11251d;--side-line:#21443a;--side-ink:#a9bdb2;--side-label:#7f978a;--side-strong:#ffffff;
+  --hero:#10281f;
+  --bar:#24382f;--bar-on:#6cc495;
+  --scrim:rgba(0,0,0,.6);
+  --shadow:0 12px 35px rgba(0,0,0,.28);--shadow-pop:0 24px 64px rgba(0,0,0,.5);
+  --focus:#6cc495;--ring:#1d3a2d;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1612;--surface:#14201b;--surface-2:#192822;--surface-3:#1d3229;
+  --ink:#e3ebe6;--muted:#93a69b;--line:#24362e;--line-2:#1c2c25;
+  --brand:#2a8259;--brand-2:#33996a;--on-brand:#ffffff;
+  --lime:#c8f169;--on-lime:#173a2c;
+  --mint:#1d3a2d;--chip-bg:#1b3a2b;--chip-ink:#9ad8b0;
+  --warn-bg:#352812;--warn-ink:#f0c274;
+  --pos:#6ccf95;--neg:#f2877d;--neg-bg:#3a1f1c;
+  --side:#09130f;--side-hover:#173629;--side-card:#11251d;--side-line:#21443a;--side-ink:#a9bdb2;--side-label:#7f978a;--side-strong:#ffffff;
+  --hero:#10281f;
+  --bar:#24382f;--bar-on:#6cc495;
+  --scrim:rgba(0,0,0,.6);
+  --shadow:0 12px 35px rgba(0,0,0,.28);--shadow-pop:0 24px 64px rgba(0,0,0,.5);
+  --focus:#6cc495;--ring:#1d3a2d;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body.modal-open{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:disabled{cursor:not-allowed;opacity:.5}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance}
+
+/* Sidebar */
+.sidebar{position:fixed;inset:0 auto 0 0;width:248px;z-index:40;background:var(--side);color:var(--side-strong);display:flex;flex-direction:column;overflow-y:auto;
+  padding:calc(26px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 30px;font:800 25px/1 var(--font-display);letter-spacing:-.5px}
+.brand-mark{width:34px;height:34px;background:var(--lime);border-radius:11px;display:grid;place-items:center;color:var(--on-lime);font-size:20px}
+.brand .dot{color:var(--lime)}
+.side-label{font-size:10px;letter-spacing:1.6px;color:var(--side-label);padding:10px 12px 8px;font-weight:700;text-transform:uppercase}
+.side-label.gap{margin-top:18px}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;color:var(--side-ink);margin:2px 0;text-align:left;width:100%;font-size:14px;font-weight:500}
+.nav:hover,.nav.active{background:var(--side-hover);color:var(--side-strong)}
+.nav.active{box-shadow:inset 3px 0 var(--lime)}
+.side-spacer{flex:1;min-height:24px}
+.side-bottom{background:var(--side-card);border:1px solid var(--side-line);border-radius:16px;padding:15px}
+.side-bottom b{font-size:13px}
+.side-bottom p{color:var(--side-ink);font-size:12px;line-height:1.5;margin:6px 0 12px}
+.side-bottom button{background:var(--lime);color:var(--on-lime);border-radius:9px;padding:9px 12px;font-weight:700;font-size:12px}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:39}
+
+/* Main */
+.main{margin-left:248px;min-width:0;max-width:1600px;padding-block:28px 56px;padding-left:max(38px,env(safe-area-inset-left,0px));padding-right:max(38px,env(safe-area-inset-right,0px))}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:26px}
+.top-left,.top-right{display:flex;align-items:center;gap:10px;min-width:0}
+.crumb{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--ink)}
+.select{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:0 12px;color:var(--ink);height:40px;max-width:100%}
+.icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:11px;width:40px;height:40px;display:grid;place-items:center;position:relative;color:var(--ink);flex:none}
+.icon-btn .badge{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--neg);box-shadow:0 0 0 2px var(--surface)}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--mint);color:var(--chip-ink);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.sync{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);white-space:nowrap}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--warn-ink)}
+.sync.live i{background:var(--pos)}
+.mobile-only{display:none!important}
+.pop-wrap{position:relative}
+.pop{position:absolute;top:calc(100% + 8px);right:0;width:min(330px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-pop);padding:8px;z-index:35}
+.pop h4{margin:6px 8px 8px;font:800 13px var(--font-display)}
+.pop .pop-note{font-size:11px;color:var(--muted);margin:4px 8px 6px;line-height:1.5}
+.pop-item{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:10px;width:100%;text-align:left}
+.pop-item:hover{background:var(--surface-2)}
+.pop-item .t{flex:1;min-width:0}
+.pop-item b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pop-item small{color:var(--muted);font-size:11px}
+.pop-item .new{width:7px;height:7px;border-radius:50%;background:var(--neg);flex:none}
+.banner{display:flex;gap:12px;align-items:center;background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:11px 14px;font-size:13px;margin-bottom:18px;line-height:1.5}
+
+/* Headings & buttons */
+.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.heading>div:first-child{min-width:0}
+.eyebrow{color:var(--chip-ink);font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+.heading h1{font:800 clamp(26px,3vw,36px)/1.15 var(--font-display);margin:7px 0 5px;letter-spacing:-1.2px}
+.heading p{margin:0;color:var(--muted);font-size:14px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.primary,.secondary,.danger{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:11px;font-weight:700;padding:11px 16px;text-decoration:none;white-space:nowrap}
+.primary{background:var(--brand);color:var(--on-brand);box-shadow:0 6px 15px rgba(23,75,57,.14)}
+.primary:hover:not(:disabled){background:var(--brand-2)}
+.secondary{background:var(--surface-3);color:var(--chip-ink)}
+.secondary:hover{filter:brightness(.97)}
+.danger{background:var(--neg-bg);color:var(--neg)}
+.small-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:8px;background:var(--surface-3);color:var(--chip-ink);font-weight:700;font-size:12px;white-space:nowrap}
+.small-btn:hover{filter:brightness(.97)}
+
+/* Cards & stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:17px}
+.stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.stat-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px;font-weight:600}
+.stat-icon{width:34px;height:34px;border-radius:11px;background:var(--mint);color:var(--chip-ink);display:grid;place-items:center;flex:none}
+.stat strong{display:block;font:800 26px/1.15 var(--font-display);margin:12px 0 4px;letter-spacing:-.6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat small{color:var(--muted);font-size:11px}
+.up{color:var(--pos)!important}.down{color:var(--neg)!important}
+.grid-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:17px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:var(--shadow);margin-bottom:17px;min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.card h3{font:800 16px var(--font-display);margin:0}
+.sub{font-size:12px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:30px;background:var(--chip-bg);color:var(--chip-ink);white-space:nowrap}
+.pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.pill.neg{background:var(--neg-bg);color:var(--neg)}
+.pill.mute{background:var(--surface-2);color:var(--muted)}
+.notice{padding:13px 15px;background:var(--surface-3);border-radius:12px;color:var(--ink);font-size:12.5px;line-height:1.6;margin-bottom:15px}
+.notice b{color:var(--chip-ink)}
+.empty{text-align:center;padding:28px 12px;color:var(--muted);font-size:13px}
+.footer-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
+
+/* Chart */
+.chart{display:flex;gap:12px;padding:0 4px}
+.bar-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+.bar-track{width:100%;height:180px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.bar{width:min(36px,72%);border-radius:7px 7px 2px 2px;background:var(--bar)}
+.bar-col.current .bar{background:var(--bar-on)}
+.bar-val{font-size:11px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar-col.current .bar-val{color:var(--ink);font-weight:800}
+.bar-lbl{font-size:11px;color:var(--muted);padding-top:8px}
+.bar-col.current .bar-lbl{color:var(--ink);font-weight:700}
+
+/* Lists */
+.activity{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-2);width:100%;text-align:left}
+.activity:last-child{border-bottom:0}
+button.activity:hover .activity-info b{text-decoration:underline}
+.activity-icon{width:38px;height:38px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;flex:none;font-size:16px}
+.activity-info{flex:1;min-width:0}
+.activity-info b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.activity-info small{font-size:11px;color:var(--muted)}
+.activity-amt{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini-avatar{width:30px;height:30px;border-radius:10px;background:var(--mint);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--chip-ink);flex:none}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quick{background:var(--surface-2);border:1px solid var(--line);padding:14px;border-radius:13px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:9px}
+.quick svg.i{color:var(--chip-ink);width:20px;height:20px}
+.quick b{font-size:12px}
+.quick:hover{border-color:var(--focus);background:var(--surface-3)}
+.settle-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line-2)}
+.settle-row:last-child{border-bottom:0}
+.settle-text{flex:1;min-width:0;font-size:13px}
+.settle-text b{display:block;margin-bottom:2px}
+.settle-text .muted{font-size:11.5px;overflow-wrap:anywhere}
+.settle-amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.you{font-size:10px;font-weight:700;color:var(--chip-ink);background:var(--chip-bg);padding:2px 6px;border-radius:20px;margin-left:5px;vertical-align:1px}
+.muted{color:var(--muted)}
+.right{text-align:right}
+
+/* Table */
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.toolbar .input{flex:1 1 200px;width:auto}
+.toolbar .select{flex:0 1 auto}
+.table-wrap{overflow-x:auto}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:11px 10px;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap}
+.table td{padding:12px 10px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.table tbody tr:last-child td{border-bottom:0}
+.table tr.click{cursor:pointer}
+.table tr.click:hover td{background:var(--surface-2)}
+.table td.num,.table th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.person{display:flex;align-items:center;gap:10px;min-width:0}
+.person .activity-icon{width:34px;height:34px;border-radius:10px}
+.row-actions{display:flex;gap:2px;justify-content:flex-end}
+.act{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
+.act svg.i{width:16px;height:16px}
+.act:hover{background:var(--surface-3);color:var(--ink)}
+.act.del:hover{background:var(--neg-bg);color:var(--neg)}
+.table-foot{display:flex;justify-content:space-between;gap:10px;padding:12px 10px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted);margin-top:4px;flex-wrap:wrap}
+.table-foot b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* Forms */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px;min-width:0}
+.field label,.lbl{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.2px}
+.input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);outline:none;color:var(--ink);min-height:42px}
+.input:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--ring)}
+textarea.input{resize:vertical;min-height:160px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 13px}
+.seg,.chips{display:flex;gap:6px;flex-wrap:wrap}
+.seg label,.chip-check{position:relative;cursor:pointer}
+.seg input,.chip-check input{position:absolute;opacity:0;pointer-events:none}
+.seg span,.chip-check span{display:inline-flex;align-items:center;padding:8px 12px;border-radius:30px;border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--ink);background:var(--surface)}
+.seg input:checked+span,.chip-check input:checked+span{background:var(--chip-bg);border-color:var(--chip-ink);color:var(--chip-ink)}
+.seg input:focus-visible+span,.chip-check input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
+.preview{font-size:12px;color:var(--chip-ink);background:var(--surface-3);border-radius:10px;padding:10px 12px;margin-bottom:13px;line-height:1.6;font-variant-numeric:tabular-nums}
+.confirm-check{display:flex;gap:10px;align-items:flex-start;font-size:13px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;line-height:1.45}
+.confirm-check input{margin-top:2px;accent-color:var(--brand);width:16px;height:16px;flex:none}
+.copy-row{display:flex;gap:8px}
+.copy-row .input{flex:1;min-width:0}
+.upi-box{border:1px dashed var(--line);border-radius:12px;padding:13px;margin-bottom:13px;display:flex;flex-direction:column;gap:8px}
+.upi-box small{font-size:11px;color:var(--muted);line-height:1.5}
+.upi-link{font-weight:700;color:var(--chip-ink);font-size:13px;align-self:flex-start}
+.share-list{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-bottom:13px}
+.share-list .settle-row{padding:9px 0}
+
+/* Modals */
+.modal-back{position:fixed;inset:0;background:var(--scrim);z-index:60;display:flex;align-items:center;justify-content:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal{width:min(520px,100%);background:var(--surface);border-radius:20px;padding:24px;box-shadow:var(--shadow-pop);max-height:100%;overflow:auto}
+.modal.narrow{width:min(420px,100%)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.modal-head h2{font:800 20px var(--font-display);margin:0}
+.modal p.lead{margin:-8px 0 16px;color:var(--muted);font-size:13px;line-height:1.55}
+.close{background:var(--surface-2);border-radius:9px;width:34px;height:34px;display:grid;place-items:center;color:var(--ink);flex:none}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px;flex-wrap:wrap}
+.modal-actions .spacer{flex:1}
+
+/* Electricity */
+.electric-hero{background:var(--hero);color:var(--side-strong);border-radius:18px;padding:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:17px;flex-wrap:wrap}
+.electric-hero .eyebrow{color:var(--lime)}
+.electric-hero h2{font:800 23px var(--font-display);margin:5px 0}
+.electric-hero p{color:var(--side-ink);font-size:13px;margin:0}
+.electric-total{text-align:right}
+.electric-total strong{font:800 32px var(--font-display);color:var(--lime);font-variant-numeric:tabular-nums}
+.electric-total small{display:block;color:var(--side-ink)}
+.room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.room{border:1px solid var(--line);border-radius:14px;padding:15px;text-align:left;background:var(--surface);display:block;width:100%}
+.room:hover{border-color:var(--focus)}
+.room-top{display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:var(--ink)}
+.room-top svg.i{color:var(--chip-ink);width:16px;height:16px}
+.room strong{display:block;font:800 23px var(--font-display);margin:12px 0 2px;font-variant-numeric:tabular-nums}
+.room strong small{font:600 12px var(--font-body);color:var(--muted)}
+.room .meta{color:var(--muted);font-size:11px;display:block}
+.room .bill{font-weight:800;margin-top:8px;font-variant-numeric:tabular-nums}
+.usage{height:6px;background:var(--surface-3);border-radius:6px;overflow:hidden;margin-top:10px}
+.usage i{display:block;height:100%;background:var(--bar-on);border-radius:6px}
+
+/* Reports */
+.hbar{margin:14px 0}
+.hbar-top{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;margin-bottom:7px}
+.hbar-top span{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.hbar-track{height:8px;background:var(--surface-3);border-radius:10px;overflow:hidden}
+.hbar-track i{display:block;height:100%;background:var(--bar-on);border-radius:10px}
+.tip-big{font:800 18px/1.4 var(--font-display);margin:4px 0 8px}
+
+/* Toast */
+.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));right:max(24px,env(safe-area-inset-right,0px));max-width:min(380px,calc(100vw - 32px));background:var(--hero);color:var(--side-strong);padding:13px 18px;border-radius:12px;box-shadow:var(--shadow-pop);z-index:80;opacity:0;transform:translateY(12px);transition:opacity .25s,transform .25s;pointer-events:none;font-size:13px;line-height:1.45}
+.toast.show{opacity:1;transform:none}
+
+/* Mobile bottom nav */
+.nav-mobile{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);justify-content:space-around;
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.nav-mobile button{color:var(--muted);font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px;border-radius:10px;font-weight:600;min-width:56px}
+.nav-mobile button.active{color:var(--chip-ink);background:var(--surface-3)}
+.nav-mobile svg.i{width:20px;height:20px}
+
+@media (max-width:1100px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .main{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+  .grid-main{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease;visibility:hidden}
+  .sidebar.open{transform:none;visibility:visible;box-shadow:var(--shadow-pop)}
+  .main{margin-left:0;padding-block:14px 100px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .mobile-only{display:grid!important}
+  .desktop-only{display:none!important}
+  .nav-mobile{display:flex}
+  .topbar{margin-bottom:18px}
+  .top-right{gap:6px}
+  .select.month{max-width:140px;font-size:12px;padding:0 8px}
+  .heading{flex-direction:column;align-items:stretch;gap:14px}
+  .heading .btn-row{width:100%}
+  .heading .btn-row>*{flex:1}
+  .stats{gap:9px}
+  .stats.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{padding:14px}
+  .stat strong{font-size:21px}
+  .card{padding:16px}
+  .quick{padding:12px 10px}
+  .quick b{font-size:11px}
+  .table{min-width:580px}
+  .electric-hero{padding:18px}
+  .electric-total{text-align:left}
+  .electric-total strong{font-size:26px}
+  .electric-hero h2{font-size:19px}
+  .room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form-grid{grid-template-columns:minmax(0,1fr)}
+  .modal{padding:20px}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right,0px))}
+}
+@media (max-width:420px){.sync span{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand"><div class="brand-mark">e</div><span>expency<span class="dot">.</span></span></div>
+    <div class="side-label">Workspace</div>
+    <button class="nav" data-page="dashboard"><i data-icon="grid"></i>Overview</button>
+    <button class="nav" data-page="expenses"><i data-icon="receipt"></i>Expenses</button>
+    <button class="nav" data-page="electricity"><i data-icon="bolt"></i>Electricity</button>
+    <button class="nav" data-page="settlements"><i data-icon="swap"></i>Settlements</button>
+    <div class="side-label gap">Manage</div>
+    <button class="nav" data-page="roommates"><i data-icon="users"></i>Roommates</button>
+    <button class="nav" data-page="reports"><i data-icon="chart"></i>Reports</button>
+    <div class="side-spacer"></div>
+    <div class="side-bottom"><b>Shared living, simplified.</b><p>Keep the money talk easy. Everyone sees what they owe.</p><button data-act="new-expense">＋ Add an expense</button></div>
+  </aside>
+  <div class="scrim" id="scrim" data-act="drawer-close" hidden></div>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="top-left">
+        <button class="icon-btn mobile-only" data-act="drawer-open" aria-label="Open menu"><i data-icon="menu"></i></button>
+        <div class="crumb"><span class="desktop-only">Workspace / </span><b id="crumb">Overview</b></div>
+      </div>
+      <div class="top-right">
+        <span class="sync" id="sync"><i></i><span>Connecting…</span></span>
+        <select class="select month" id="monthFilter" aria-label="Filter by month"><option value="all">All months</option></select>
+        <div class="pop-wrap">
+          <button class="icon-btn" data-act="toggle-notif" aria-label="Recent activity" aria-expanded="false" id="bellBtn"><i data-icon="bell"></i><span class="badge" id="bellDot" hidden></span></button>
+          <div class="pop" id="notifPop" hidden></div>
+        </div>
+        <div class="pop-wrap">
+          <button class="avatar" id="avatarBtn" data-act="toggle-me" aria-label="Choose who you are" aria-expanded="false">–</button>
+          <div class="pop" id="mePop" hidden></div>
+        </div>
+      </div>
+    </div>
+    <div class="banner" id="banner" hidden></div>
+
+    <!-- Overview -->
+    <section class="page" id="page-dashboard">
+      <div class="heading">
+        <div><div class="eyebrow">Your home, at a glance</div><h1 id="greet">Good evening</h1><p id="greetSub">Here’s how the house is looking.</p></div>
+        <div class="btn-row"><button class="primary" data-act="new-expense"><i data-icon="plus"></i>Add expense</button></div>
+      </div>
+      <div class="card" id="setupCard" hidden>
+        <div class="eyebrow">Get started</div>
+        <h3 style="font-size:20px;margin:6px 0 6px">Set up your household</h3>
+        <p class="sub" style="max-width:56ch;line-height:1.6;margin:0 0 16px">Add the people you live with, then log shared bills as they come in. Expency splits each bill and works out the fewest payments to settle up.</p>
+        <div class="btn-row"><button class="primary" data-act="new-member"><i data-icon="plus"></i>Add first roommate</button><button class="secondary" data-act="load-sample">Load sample household</button></div>
+      </div>
+      <div id="dashBody">
+        <div class="stats" id="stats"></div>
+        <div class="grid-main">
+          <div>
+            <div class="card"><div class="card-head"><div><h3>Spending overview</h3><div class="sub" id="chartSub">Last 6 months</div></div><span class="pill">Monthly</span></div><div class="chart" id="spendChart"></div></div>
+            <div class="card"><div class="card-head"><h3>Recent activity</h3><button class="small-btn" data-page="expenses">View all</button></div><div id="recent"></div></div>
+          </div>
+          <div>
+            <div class="card"><div class="card-head"><h3>Quick actions</h3><span class="sub">Make it happen</span></div>
+              <div class="quick-grid">
+                <button class="quick" data-act="new-expense"><i data-icon="receipt"></i><b>Add expense</b></button>
+                <button class="quick" data-act="new-meter"><i data-icon="bolt"></i><b>Meter reading</b></button>
+                <button class="quick" data-page="settlements"><i data-icon="swap"></i><b>Settle up</b></button>
+              </div>
+            </div>
+            <div class="card"><div class="card-head"><h3>Who owes whom</h3><span class="sub">Net balance</span></div><div id="miniDebts"></div><div class="footer-note">Balances cover every month and include recorded payments.</div></div>
+            <div class="card"><div class="card-head"><h3>Household</h3><span class="pill" id="memberCount">0 members</span></div><div id="miniMembers"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Expenses -->
+    <section class="page" id="page-expenses" hidden>
+      <div class="heading">
+        <div><div class="eyebrow">Every rupee, accounted for</div><h1>Expenses</h1><p>Track the little things that add up.</p></div>
+        <div class="btn-row"><button class="primary" data-act="new-expense"><i data-icon="plus"></i>Add expense</button></div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input class="input" id="expSearch" type="search" placeholder="Search expenses…" aria-label="Search expenses">
+          <select class="select" id="expCat" aria-label="Category"><option value="all">All categories</option></select>
+          <select class="select" id="expPayer" aria-label="Paid by"><option value="all">Anyone paid</option></select>
+        </div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Expense</th><th>Paid by</th><th>Date</th><th>Split</th><th class="num">Amount</th><th><span style="position:absolute;left:-9999px">Actions</span></th></tr></thead><tbody id="expenseRows"></tbody></table></div>
+        <div class="table-foot" id="expenseFoot"></div>
+      </div>
+    </section>
+
+    <!-- Electricity -->
+    <section class="page" id="page-electricity" hidden>
+      <div class="heading">
+        <div><div class="eyebrow">Power in your hands</div><h1>Electricity tracker</h1><p>Room-wise readings. Fair bills. No guesswork.</p></div>
+        <div class="btn-row"><button class="secondary" data-act="new-cycle">Start new cycle</button><button class="secondary" data-act="post-elec">Add bill to expenses</button><button class="primary" data-act="new-meter"><i data-icon="plus"></i>Add reading</button></div>
+      </div>
+      <div class="electric-hero">
+        <div><div class="eyebrow">Current bill cycle</div><h2 id="cycleTitle">Power report</h2><p id="cycleSub">₹7.50 per unit</p></div>
+        <div class="electric-total"><strong id="electricTotal">₹0</strong><small id="electricUnits">0 units this cycle</small></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>Room consumption</h3><span class="sub">Tap a room to update its reading</span></div><div class="room-grid" id="roomCards"></div></div>
+      <div class="card">
+        <div class="card-head"><h3>How we calculate</h3></div>
+        <div class="notice" id="calcNotice">Units used = current reading − previous reading. Room cost = units × rate per unit. The fixed charge is split equally across rooms with readings.</div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Room</th><th class="num">Previous</th><th class="num">Current</th><th class="num">Units</th><th class="num">Room bill</th><th></th></tr></thead><tbody id="meterRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- Settlements -->
+    <section class="page" id="page-settlements" hidden>
+      <div class="heading">
+        <div><div class="eyebrow">Square up, stress less</div><h1>Settle up</h1><p>Fewer transfers. Happier housemates.</p></div>
+        <div class="btn-row"><button class="secondary" data-act="export" data-kind="settlements"><i data-icon="download"></i>Export CSV</button><button class="primary" data-act="new-payment"><i data-icon="plus"></i>Record payment</button></div>
+      </div>
+      <div class="notice">Expency nets everyone’s balances and matches people who owe with people who are owed, so the group settles in as few payments as possible. Tap <b>Pay</b> to see the UPI ID, then record the payment once it has gone through.</div>
+      <div class="stats three" id="settleStats"></div>
+      <div class="card"><div class="card-head"><h3>Suggested transfers</h3><span class="pill">Smart settlement</span></div><div id="settlementRows"></div></div>
+      <div class="grid-main">
+        <div class="card"><div class="card-head"><h3>Member balances</h3><span class="sub">Positive = receives · Negative = owes</span></div><div id="balanceRows"></div></div>
+        <div class="card"><div class="card-head"><h3>Payment history</h3><span class="sub" id="payCount">0 payments</span></div><div id="paymentRows"></div></div>
+      </div>
+    </section>
+
+    <!-- Roommates -->
+    <section class="page" id="page-roommates" hidden>
+      <div class="heading">
+        <div><div class="eyebrow">The people you share with</div><h1>Roommates</h1><p>One home, one clear picture of expenses.</p></div>
+        <div class="btn-row"><button class="primary" data-act="new-member"><i data-icon="plus"></i>Add roommate</button></div>
+      </div>
+      <div class="notice" id="sampleNotice" hidden><b>Sample household.</b> These roommates, UPI IDs and bills are fictional examples. Replace them with your own household, or clear them and start fresh. <button class="small-btn" data-act="clear-sample" style="margin-left:6px">Clear sample data</button></div>
+      <div class="card">
+        <div class="card-head"><div style="display:flex;align-items:center;gap:8px;min-width:0"><h3 id="householdName">Our flat</h3><button class="act" data-act="rename" aria-label="Rename household"><i data-icon="edit"></i></button></div><span class="pill" id="memberCount2">0 members</span></div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Member</th><th>Room</th><th>UPI ID</th><th class="num">Net balance</th><th></th></tr></thead><tbody id="memberRows"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Data &amp; sharing</h3><span class="pill" id="modePill">Connecting</span></div>
+        <p class="sub" id="modeText" style="line-height:1.65;margin:0 0 14px;max-width:70ch"></p>
+        <div class="btn-row"><button class="secondary" data-act="load-sample" id="loadSampleBtn">Load sample household</button><button class="danger" data-act="erase-all"><i data-icon="trash"></i>Erase all data</button></div>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section class="page" id="page-reports" hidden>
+      <div class="heading">
+        <div><div class="eyebrow">See the bigger picture</div><h1>Reports &amp; insights</h1><p id="reportSub">Understand where your shared money goes.</p></div>
+        <div class="btn-row"><button class="secondary" data-act="export" data-kind="expenses"><i data-icon="download"></i>Export CSV</button></div>
+      </div>
+      <div class="stats" id="reportStats"></div>
+      <div class="grid-main">
+        <div>
+          <div class="card"><div class="card-head"><h3>Category breakdown</h3><span class="sub" id="catSub"></span></div><div id="categoryBars"></div></div>
+          <div class="card"><div class="card-head"><h3>Who paid, who owes their share</h3><span class="sub">Paid vs fair share</span></div><div id="memberBars"></div></div>
+        </div>
+        <div class="card"><div class="card-head"><h3>Household tip</h3></div>
+          <div class="tip-big">Small habits make a lighter bill.</div>
+          <p class="sub" style="line-height:1.7;margin:0 0 14px">Compare room electricity usage month to month and agree on a shared budget before the next billing cycle.</p>
+          <div class="notice" id="tipNote" style="margin:0">Add a short note to each expense so every roommate can see what was bought and why.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="nav-mobile" aria-label="Sections">
+  <button data-page="dashboard"><i data-icon="grid"></i>Home</button>
+  <button data-page="expenses"><i data-icon="receipt"></i>Expenses</button>
+  <button data-page="electricity"><i data-icon="bolt"></i>Power</button>
+  <button data-page="settlements"><i data-icon="swap"></i>Settle</button>
+  <button data-page="roommates"><i data-icon="users"></i>People</button>
+</nav>
+
+<!-- Expense modal -->
+<div class="modal-back" id="expenseModal" hidden role="dialog" aria-modal="true" aria-labelledby="expenseTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="expenseTitle">Add an expense</h2><button class="close" data-act="close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <form id="expenseForm" novalidate>
+      <input type="hidden" name="id" id="exId">
+      <div class="field"><label for="exTitle">What was it for?</label><input class="input" id="exTitle" name="title" placeholder="e.g. Weekly groceries" maxlength="80" required></div>
+      <div class="form-grid">
+        <div class="field"><label for="exAmount">Amount (₹)</label><input class="input num" id="exAmount" name="amount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="0.00" required></div>
+        <div class="field"><label for="exCat">Category</label><select class="input" id="exCat" name="category"></select></div>
+        <div class="field"><label for="exPaidBy">Paid by</label><select class="input" id="exPaidBy" name="paidBy"></select></div>
+        <div class="field"><label for="exDate">Date</label><input class="input" id="exDate" name="date" type="date" required></div>
+      </div>
+      <div class="field"><span class="lbl">Split</span>
+        <div class="seg">
+          <label><input type="radio" name="split" value="all" id="exSplitAll" checked><span>Everyone equally</span></label>
+          <label><input type="radio" name="split" value="some" id="exSplitSome"><span>Selected people</span></label>
+          <label id="usageOpt" hidden><input type="radio" name="split" value="usage" id="exSplitUsage"><span>By meter usage</span></label>
+        </div>
+      </div>
+      <div class="field" id="participantsField" hidden><span class="lbl">Who shares this?</span><div class="chips" id="participants"></div></div>
+      <div class="preview" id="splitPreview">Enter an amount to see each person’s share.</div>
+      <div class="field"><label for="exNote">Note (optional)</label><input class="input" id="exNote" name="note" maxlength="140" placeholder="Add a little context"></div>
+      <div class="modal-actions"><button type="button" class="danger" id="exDelete" hidden><i data-icon="trash"></i>Delete</button><span class="spacer"></span><button type="button" class="secondary" data-act="close">Cancel</button><button class="primary" type="submit" id="exSave">Save expense</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Meter modal -->
+<div class="modal-back" id="meterModal" hidden role="dialog" aria-modal="true" aria-labelledby="meterTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="meterTitle">Add meter reading</h2><button class="close" data-act="close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <form id="meterForm" novalidate>
+      <input type="hidden" name="id" id="mId">
+      <div class="field"><label for="mRoom">Room</label><input class="input" id="mRoom" name="room" list="roomList" maxlength="20" placeholder="e.g. 101" autocomplete="off" required><datalist id="roomList"></datalist></div>
+      <div class="form-grid">
+        <div class="field"><label for="mPrev">Previous reading (cycle start)</label><input class="input num" id="mPrev" name="previous" type="number" min="0" step="0.01" inputmode="decimal" required></div>
+        <div class="field"><label for="mCur">Current reading</label><input class="input num" id="mCur" name="current" type="number" min="0" step="0.01" inputmode="decimal" required></div>
+        <div class="field"><label for="mRate">Rate per unit (₹)</label><input class="input num" id="mRate" name="rate" type="number" min="0" step="0.01" inputmode="decimal" required></div>
+        <div class="field"><label for="mFixed">Fixed charge for the flat (₹)</label><input class="input num" id="mFixed" name="fixed" type="number" min="0" step="0.01" inputmode="decimal" required></div>
+      </div>
+      <div class="preview" id="meterPreview">Enter both readings to see the units used.</div>
+      <p class="sub" style="margin:0;line-height:1.55">Read the numbers from the room’s sub-meter. Rate and fixed charge apply to every room in this cycle.</p>
+      <div class="modal-actions"><button type="button" class="danger" id="mDelete" hidden><i data-icon="trash"></i>Delete</button><span class="spacer"></span><button type="button" class="secondary" data-act="close">Cancel</button><button class="primary" type="submit">Save reading</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Post electricity as expense -->
+<div class="modal-back" id="elecModal" hidden role="dialog" aria-modal="true" aria-labelledby="elecTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="elecTitle">Add bill to expenses</h2><button class="close" data-act="close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <p class="lead">Each roommate’s share follows their room’s usage, so balances stay fair.</p>
+    <form id="elecForm" novalidate>
+      <div class="field"><label for="elTitle">Title</label><input class="input" id="elTitle" name="title" maxlength="80" required></div>
+      <div class="form-grid">
+        <div class="field"><label for="elPaidBy">Who paid the bill?</label><select class="input" id="elPaidBy" name="paidBy"></select></div>
+        <div class="field"><label for="elDate">Date paid</label><input class="input" id="elDate" name="date" type="date" required></div>
+      </div>
+      <div class="lbl" style="margin-bottom:6px">Shares</div>
+      <div class="share-list" id="elecShares"></div>
+      <p class="sub" id="elecNote" style="margin:0;line-height:1.55"></p>
+      <div class="modal-actions"><button type="button" class="secondary" data-act="close">Cancel</button><button class="primary" type="submit">Add to expenses</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Member modal -->
+<div class="modal-back" id="memberModal" hidden role="dialog" aria-modal="true" aria-labelledby="memberTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="memberTitle">Add roommate</h2><button class="close" data-act="close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <form id="memberForm" novalidate>
+      <input type="hidden" name="id" id="mbId">
+      <div class="field"><label for="mbName">Full name</label><input class="input" id="mbName" name="name" maxlength="40" placeholder="Roommate name" required></div>
+      <div class="form-grid">
+        <div class="field"><label for="mbRoom">Room</label><input class="input" id="mbRoom" name="room" maxlength="20" placeholder="e.g. 105" required></div>
+        <div class="field"><label for="mbUpi">UPI ID</label><input class="input" id="mbUpi" name="upi" maxlength="80" placeholder="name@bank" autocomplete="off"></div>
+      </div>
+      <label class="confirm-check" id="mbActiveWrap" hidden><input type="checkbox" id="mbMoved" name="moved"><span><b>Moved out</b><br><span class="muted" style="font-size:12px">Leave them off new “everyone” splits. Their past bills and balance stay.</span></span></label>
+      <div class="modal-actions"><button type="button" class="danger" id="mbDelete" hidden><i data-icon="trash"></i>Remove</button><span class="spacer"></span><button type="button" class="secondary" data-act="close">Cancel</button><button class="primary" type="submit" id="mbSave">Add member</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Payment modal -->
+<div class="modal-back" id="payModal" hidden role="dialog" aria-modal="true" aria-labelledby="payTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="payTitle">Record a payment</h2><button class="close" data-act="close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <form id="payForm" novalidate>
+      <div class="form-grid">
+        <div class="field"><label for="pFrom">Who paid</label><select class="input" id="pFrom" name="from"></select></div>
+        <div class="field"><label for="pTo">Paid to</label><select class="input" id="pTo" name="to"></select></div>
+        <div class="field"><label for="pAmount">Amount (₹)</label><input class="input num" id="pAmount" name="amount" type="number" min="1" step="0.01" inputmode="decimal" required></div>
+        <div class="field"><label for="pMethod">Method</label><select class="input" id="pMethod" name="method"><option>UPI</option><option>Cash</option><option>Bank transfer</option></select></div>
+      </div>
+      <div class="upi-box" id="upiBox">
+        <span class="lbl">Pay to this UPI ID</span>
+        <div class="copy-row"><input class="input" id="pUpi" readonly aria-label="UPI ID"><button type="button" class="secondary" data-act="copy" data-target="pUpi"><i data-icon="copy"></i>Copy</button></div>
+        <a class="upi-link" id="upiLink" href="#">Open UPI app →</a>
+        <small>The link works on phones with a UPI app installed. If nothing opens, copy the UPI ID and pay from your app.</small>
+      </div>
+      <div class="field"><label for="pDate">Date</label><input class="input" id="pDate" name="date" type="date" required></div>
+      <label class="confirm-check"><input type="checkbox" id="pConfirmed"><span>I’ve checked that this payment went through</span></label>
+      <div class="modal-actions"><button type="button" class="secondary" data-act="close">Cancel</button><button class="primary" type="submit" id="pSave" disabled>Record payment</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Rename household -->
+<div class="modal-back" id="renameModal" hidden role="dialog" aria-modal="true" aria-labelledby="renameTitle">
+  <div class="modal narrow">
+    <div class="modal-head"><h2 id="renameTitle">Rename household</h2><button class="close" data-act="close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <form id="renameForm" novalidate>
+      <div class="field"><label for="hhName">Household name</label><input class="input" id="hhName" maxlength="60" required placeholder="e.g. Flat 4B"></div>
+      <div class="modal-actions"><button type="button" class="secondary" data-act="close">Cancel</button><button class="primary" type="submit">Save</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- CSV fallback -->
+<div class="modal-back" id="csvModal" hidden role="dialog" aria-modal="true" aria-labelledby="csvTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="csvTitle">Your CSV</h2><button class="close" data-act="close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <p class="lead">Downloads aren’t available here. Copy the text and paste it into a spreadsheet or a .csv file.</p>
+    <textarea class="input" id="csvText" readonly aria-label="CSV text"></textarea>
+    <div class="modal-actions"><button type="button" class="secondary" data-act="close">Close</button><button type="button" class="primary" data-act="copy" data-target="csvText"><i data-icon="copy"></i>Copy CSV</button></div>
+  </div>
+</div>
+
+<!-- Confirm -->
+<div class="modal-back" id="confirmModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal narrow">
+    <div class="modal-head"><h2 id="confirmTitle">Are you sure?</h2><button class="close" data-act="close" aria-label="Close"><i data-icon="close"></i></button></div>
+    <p id="confirmBody" style="margin:-6px 0 4px;color:var(--muted);line-height:1.6"></p>
+    <div class="modal-actions"><button type="button" class="secondary" data-act="close" data-autofocus>Cancel</button><button type="button" class="danger" id="confirmOk">Confirm</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+
+/* ---------- Icons ---------- */
+const ICONS={
+  grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
+  receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  bolt:'<path d="M13 2 4.5 14H11l-1 8 8.5-12H12z"/>',
+  swap:'<path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17.5 14.5c2.2 0 3.8 1.4 4.3 3.8"/>',
+  chart:'<path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx=".6"/><rect x="10.5" y="5" width="3" height="13" rx=".6"/><rect x="16" y="13" width="3" height="5" rx=".6"/>',
+  bell:'<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/>',
+  close:'<path d="M6 6l12 12M18 6 6 18"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/>',
+  arrowUp:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+  arrowDown:'<path d="M12 5v14M6 13l6 6 6-6"/>',
+  home:'<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
+document.querySelectorAll('i[data-icon]').forEach(el=>{el.outerHTML=ic(el.dataset.icon)});
+
+/* ---------- Helpers ---------- */
+const CATS={'Groceries':'🛒','Rent':'🏠','Wi-Fi':'📶','Electricity':'⚡','Water & gas':'💧','Cleaning':'🧽','Dining':'🍜','Household':'🧺','Other':'✳️'};
+const catIcon=c=>CATS[c]||'✳️';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round((Number(n)||0)*100)/100;
+const money=n=>{const v=r2(n);const a=Math.abs(v);return (v<0?'−':'')+'₹'+a.toLocaleString('en-IN',{minimumFractionDigits:a%1?2:0,maximumFractionDigits:2})};
+const moneyShort=n=>{const v=r2(n);if(v>=100000)return '₹'+(v/100000).toFixed(1).replace(/\.0$/,'')+'L';if(v>=1000)return '₹'+(v/1000).toFixed(1).replace(/\.0$/,'')+'k';return '₹'+Math.round(v)};
+const pad=n=>String(n).padStart(2,'0');
+const monthKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const parseISO=s=>{const p=String(s||'').split('-').map(Number);return new Date(p[0]||1970,(p[1]||1)-1,p[2]||1)};
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const validMonth=k=>/^\d{4}-\d{2}$/.test(String(k||''));
+const monthLabel=k=>{if(!validMonth(k))return '';const [y,m]=k.split('-').map(Number);return `${MONTHS[m-1]} ${y}`};
+const monthShort=k=>validMonth(k)?MONTHS[+k.split('-')[1]-1].slice(0,3):'';
+const shiftMonth=(k,n)=>{const [y,m]=k.split('-').map(Number);return monthKey(new Date(y,m-1+n,1))};
+const fmtDate=s=>s?parseISO(s).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';if(s<604800)return Math.floor(s/86400)+'d ago';return new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+const gid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const initials=n=>String(n||'?').trim().split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase()||'?';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const UPI_RE=/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9.]{1,63}$/;
+let toastTimer=0;
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
+
+/* ---------- State & storage ---------- */
+const COLLS=['members','expenses','meters','payments','settings'];
+const S={members:{},expenses:{},meters:{},payments:{},settings:{}};
+const LOCAL_KEY='expency.data.v2';
+let mode='loading', loaded=false, readOnly=false, dbRef=null, staleNote='', localNote='', unsubs=[], downloads=null;
+let period=LS.get('expency.period','all');
+const DEFAULT_SETTINGS={household:'Our flat',rate:7.5,fixed:100,cycle:monthKey(new Date()),sample:false};
+const settings=()=>Object.assign({},DEFAULT_SETTINGS,S.settings.household||{});
+
+function saveLocal(){LS.set(LOCAL_KEY,S)}
+async function put(coll,id,doc){
+  if(readOnly){toast('You have view-only access, so changes can’t be saved.');throw {code:'read_only'}}
+  if(mode==='shared'){
+    const ref=dbRef.collection(coll).doc(id);
+    try{await ref.set(doc)}
+    catch(e){if(e&&e.code==='unavailable'){await sleep(300+Math.random()*500);try{await ref.set(doc);return}catch(e2){writeFailed(e2);throw e2}}writeFailed(e);throw e}
+  }else{S[coll]=Object.assign({},S[coll],{[id]:doc});saveLocal();render()}
+}
+async function del(coll,id){
+  if(readOnly){toast('You have view-only access, so changes can’t be saved.');throw {code:'read_only'}}
+  if(mode==='shared'){
+    const ref=dbRef.collection(coll).doc(id);
+    try{await ref.delete()}
+    catch(e){if(e&&e.code==='unavailable'){await sleep(300+Math.random()*500);try{await ref.delete();return}catch(e2){writeFailed(e2);throw e2}}writeFailed(e);throw e}
+  }else{const c=Object.assign({},S[coll]);delete c[id];S[coll]=c;saveLocal();render()}
+}
+function writeFailed(e){
+  const code=e&&e.code;
+  if(code==='invalid_argument'){readOnly=true;render();toast('You can view this household but not change it. Ask the owner for Contributor access.')}
+  else if(code==='quota_exceeded')toast('Storage is full. Delete some old expenses or payments, then try again.');
+  else if(code==='resource_exhausted')toast('Too many changes at once. Wait a moment and try again.');
+  else toast('That change didn’t save. Check your connection and try again.');
+}
+
+function startLocal(note){
+  if(mode==='local')return;
+  unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];
+  mode='local';dbRef=null;
+  const saved=LS.get(LOCAL_KEY,null);
+  COLLS.forEach(c=>{S[c]=(saved&&saved[c]&&typeof saved[c]==='object')?saved[c]:{}});
+  loaded=true;localNote=note||'';render();
+}
+function startShared(db){
+  dbRef=db;mode='shared';
+  const seen=new Set(),confirmed=new Set();let delivered=false,dead=false;
+  const timer=setTimeout(()=>{if(confirmed.size<COLLS.length){staleNote=delivered?'Showing saved data. Live updates may be delayed.':'Can’t reach your shared household yet. Check your connection.';loaded=true;render()}},10000);
+  COLLS.forEach(c=>{
+    if(dead)return;
+    let unsub;
+    try{
+      unsub=db.collection(c).onSnapshot(snap=>{
+        const o={};snap.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});
+        S[c]=o;delivered=true;seen.add(c);
+        if(!snap.metadata.fromCache){confirmed.add(c);if(confirmed.size===COLLS.length){clearTimeout(timer);staleNote=''}}
+        if(seen.size===COLLS.length)loaded=true;
+        render();
+      },err=>{
+        if(dead)return;
+        clearTimeout(timer);
+        if(!delivered){dead=true;startLocal('Shared data isn’t available in this view, so changes save on this device only.');return}
+        staleNote='Live updates stopped. What you see may be out of date.';loaded=true;render();
+      });
+    }catch(e){unsub=null;if(!dead){dead=true;clearTimeout(timer);startLocal('Shared data isn’t available in this view, so changes save on this device only.')}}
+    if(unsub)unsubs.push(unsub);
+  });
+}
+
+/* ---------- Derived data ---------- */
+const byCreated=(a,b)=>(a.createdAt||0)-(b.createdAt||0);
+const members=()=>Object.entries(S.members).map(([id,m])=>Object.assign({id},m)).sort((a,b)=>byCreated(a,b)||String(a.name).localeCompare(String(b.name)));
+const activeMembers=()=>members().filter(m=>m.active!==false);
+const expenses=()=>Object.entries(S.expenses).map(([id,e])=>Object.assign({id},e));
+const payments=()=>Object.entries(S.payments).map(([id,p])=>Object.assign({id},p));
+const meters=()=>Object.entries(S.meters).map(([id,m])=>Object.assign({id},m)).sort((a,b)=>String(a.room).localeCompare(String(b.room),undefined,{numeric:true}));
+const member=id=>S.members[id]?Object.assign({id},S.members[id]):{id,name:'Former member',room:'',upi:''};
+const byDateDesc=(a,b)=>String(b.date).localeCompare(String(a.date))||(b.createdAt||0)-(a.createdAt||0);
+const inPeriod=d=>period==='all'||String(d||'').slice(0,7)===period;
+const periodText=()=>period==='all'?'All months':monthLabel(period);
+function meId(){const id=LS.get('expency.me',null);if(id&&S.members[id])return id;const a=activeMembers()[0]||members()[0];return a?a.id:null}
+
+function sharesOf(e){
+  const amt=Number(e.amount)||0,out={};
+  if(e.shares&&typeof e.shares==='object'&&Object.keys(e.shares).length){
+    const sum=Object.values(e.shares).reduce((s,v)=>s+(Number(v)||0),0);
+    const keys=Object.keys(e.shares);
+    keys.forEach(k=>{out[k]=sum?amt*(Number(e.shares[k])||0)/sum:amt/keys.length});return out;
+  }
+  const ps=(Array.isArray(e.participants)&&e.participants.length)?e.participants:activeMembers().map(m=>m.id);
+  const each=amt/Math.max(1,ps.length);ps.forEach(p=>{out[p]=(out[p]||0)+each});return out;
+}
+function balances(){
+  const b={};members().forEach(m=>b[m.id]=0);
+  expenses().forEach(e=>{b[e.paidBy]=(b[e.paidBy]||0)+(Number(e.amount)||0);const sh=sharesOf(e);for(const k in sh)b[k]=(b[k]||0)-sh[k]});
+  payments().forEach(p=>{const a=Number(p.amount)||0;b[p.from]=(b[p.from]||0)+a;b[p.to]=(b[p.to]||0)-a});
+  for(const k in b)b[k]=r2(b[k]);return b;
+}
+function transfers(){
+  const bs=balances();
+  const debt=Object.entries(bs).filter(x=>x[1]<-0.009).map(([id,v])=>({id,amt:-v})).sort((a,b)=>b.amt-a.amt);
+  const cred=Object.entries(bs).filter(x=>x[1]>0.009).map(([id,v])=>({id,amt:v})).sort((a,b)=>b.amt-a.amt);
+  const out=[];let i=0,j=0;
+  while(i<debt.length&&j<cred.length){const a=Math.min(debt[i].amt,cred[j].amt);if(a>0.009)out.push({from:debt[i].id,to:cred[j].id,amount:r2(a)});debt[i].amt-=a;cred[j].amt-=a;if(debt[i].amt<0.01)i++;if(cred[j].amt<0.01)j++}
+  return out;
+}
+function elec(){
+  const st=settings(),ms=meters(),n=ms.length,rate=Number(st.rate)||0,fixed=Number(st.fixed)||0,fixedEach=n?fixed/n:0;
+  const rows=ms.map(m=>{const units=Math.max(0,r2((Number(m.current)||0)-(Number(m.previous)||0)));return Object.assign({},m,{units,bill:units*rate+fixedEach})});
+  return {rows,units:r2(rows.reduce((s,r)=>s+r.units,0)),total:rows.reduce((s,r)=>s+r.bill,0),rate,fixed,fixedEach,maxUnits:Math.max(0,...rows.map(r=>r.units))};
+}
+function elecShares(){
+  const {rows}=elec(),ms=activeMembers().length?activeMembers():members(),shares={};let unassigned=0;const norm=s=>String(s||'').trim().toLowerCase();
+  rows.forEach(r=>{const occ=ms.filter(m=>norm(m.room)===norm(r.room));if(occ.length)occ.forEach(o=>{shares[o.id]=(shares[o.id]||0)+r.bill/occ.length});else unassigned+=r.bill});
+  if(unassigned&&ms.length)ms.forEach(m=>{shares[m.id]=(shares[m.id]||0)+unassigned/ms.length});
+  for(const k in shares)shares[k]=r2(shares[k]);
+  return {shares,unassigned:r2(unassigned)};
+}
+function splitLabel(e){
+  if(e.shares&&Object.keys(e.shares).length)return 'By usage';
+  const n=Array.isArray(e.participants)?e.participants.length:activeMembers().length;
+  const act=activeMembers().map(m=>m.id);
+  const everyone=Array.isArray(e.participants)&&act.length===n&&act.every(id=>e.participants.includes(id));
+  return everyone?'Equal · everyone':`Equal · ${n} ${n===1?'person':'people'}`;
+}
+function greeting(){const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
+
+/* ---------- Rendering ---------- */
+let renderQueued=false;
+function render(){if(renderQueued)return;renderQueued=true;Promise.resolve().then(()=>{renderQueued=false;renderNow()})}
+const loadingHTML='<div class="empty">Loading your household…</div>';
+function setOptions(sel,html){if(sel.dataset.h!==html){const v=sel.value;sel.innerHTML=html;sel.dataset.h=html;if([...sel.options].some(o=>o.value===v))sel.value=v}}
+
+function renderNow(){
+  renderChrome();renderDashboard();renderExpenses();renderElectricity();renderSettlements();renderMembers();renderReports();
+  if(!$('notifPop').hidden)renderNotifs();
+  if(!$('mePop').hidden)renderMeMenu();
+}
+function renderChrome(){
+  const sy=$('sync');let label='Connecting…',live=false;
+  if(mode==='shared'){label=readOnly?'View only':(staleNote?'Shared · offline':'Shared · live');live=!readOnly&&!staleNote}
+  else if(mode==='local')label='On this device';
+  sy.classList.toggle('live',live);sy.querySelector('span').textContent=label;sy.title=label;
+  const msgs=[];if(mode==='loading')msgs.push('Connecting to your shared household…');if(staleNote)msgs.push(staleNote);if(localNote)msgs.push(localNote);
+  if(readOnly)msgs.push('You have view-only access. Ask the owner for Contributor access to add or change entries.');
+  $('banner').hidden=!msgs.length;$('banner').textContent=msgs.join(' ');
+  // month filter
+  const months=new Set([monthKey(new Date())]);expenses().forEach(e=>{const k=String(e.date||'').slice(0,7);if(validMonth(k))months.add(k)});payments().forEach(p=>{const k=String(p.date||'').slice(0,7);if(validMonth(k))months.add(k)});
+  if(validMonth(period))months.add(period);
+  const sorted=[...months].sort().reverse();
+  setOptions($('monthFilter'),'<option value="all">All months</option>'+sorted.map(k=>`<option value="${k}">${monthLabel(k)}</option>`).join(''));
+  $('monthFilter').value=period;
+  const me=meId();$('avatarBtn').textContent=me?initials(member(me).name):'–';
+  const seen=LS.get('expency.seen',0);$('bellDot').hidden=!events().some(ev=>ev.t>seen);
+}
+
+function statCard(label,value,iconName,sub,cls){return `<div class="stat"><div class="stat-top"><span>${esc(label)}</span>${iconName?`<span class="stat-icon">${ic(iconName)}</span>`:''}</div><strong class="${cls||''}">${esc(value)}</strong><small>${esc(sub)}</small></div>`}
+
+function renderDashboard(){
+  const ms=members(),me=meId(),meM=me?member(me):null,bs=balances();
+  $('greet').textContent=ms.length&&meM?`${greeting()}, ${meM.name.split(' ')[0]}`:'Welcome to Expency';
+  $('greetSub').textContent=period==='all'?'Here’s how the house is looking across all months.':`Here’s how the house is looking in ${monthLabel(period)}.`;
+  const setup=loaded&&!ms.length;$('setupCard').hidden=!setup;$('dashBody').hidden=setup;
+  const ex=expenses().filter(e=>inPeriod(e.date));
+  const total=ex.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const mine=ex.filter(e=>e.paidBy===me).reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const net=me?(bs[me]||0):0;
+  $('stats').innerHTML=loaded?[
+    statCard('Total expenses',money(total),'wallet',periodText()),
+    statCard('Your contribution',money(mine),'arrowUp',meM?`Paid by ${meM.name.split(' ')[0]}`:'Paid by you'),
+    statCard('You owe',money(Math.max(0,-net)),'arrowDown','Your pending share · all months',net<-0.009?'down':''),
+    statCard('You receive',money(Math.max(0,net)),'home','From housemates · all months',net>0.009?'up':'')
+  ].join(''):['Total expenses','Your contribution','You owe','You receive'].map(l=>statCard(l,'—','','Loading…')).join('');
+  // chart
+  const end=period==='all'?monthKey(new Date()):period;const keys=[];for(let i=5;i>=0;i--)keys.push(shiftMonth(end,-i));
+  const all=expenses();const totals=keys.map(k=>all.filter(e=>String(e.date||'').slice(0,7)===k).reduce((s,e)=>s+(Number(e.amount)||0),0));
+  const max=Math.max(0,...totals);
+  $('chartSub').textContent=period==='all'?`Last 6 months, up to ${monthLabel(end)}`:`Last 6 months · ${monthLabel(end)} highlighted`;
+  $('spendChart').innerHTML=keys.map((k,i)=>{const v=totals[i];const h=max?Math.max(v?4:0,Math.round(v/max*140)):0;return `<div class="bar-col ${period==='all'||k===end?'current':''}" title="${monthLabel(k)}: ${money(v)}"><div class="bar-track"><span class="bar-val">${v?moneyShort(v):'₹0'}</span><div class="bar" style="height:${h}px"></div></div><span class="bar-lbl">${monthShort(k)}</span></div>`}).join('');
+  // recent
+  const rec=ex.slice().sort(byDateDesc).slice(0,5);
+  $('recent').innerHTML=!loaded?loadingHTML:rec.length?rec.map(e=>`<button class="activity" data-act="edit-expense" data-id="${esc(e.id)}"><span class="activity-icon">${catIcon(e.category)}</span><span class="activity-info"><b>${esc(e.title)}</b><small>${esc(member(e.paidBy).name)} · ${fmtDate(e.date)}</small></span><span class="activity-amt">${money(e.amount)}</span></button>`).join(''):`<div class="empty">No expenses in ${esc(periodText().toLowerCase()==='all months'?'any month':periodText())} yet.<br><button class="small-btn" data-act="new-expense" style="margin-top:10px">＋ Add the first one</button></div>`;
+  // debts
+  const ts=transfers();
+  $('miniDebts').innerHTML=!loaded?loadingHTML:ts.length?ts.slice(0,4).map(t=>`<div class="settle-row"><div class="mini-avatar">${esc(initials(member(t.from).name))}</div><div class="settle-text"><b>${esc(member(t.from).name)}${t.from===me?'<span class="you">you</span>':''} → ${esc(member(t.to).name)}${t.to===me?'<span class="you">you</span>':''}</b><span class="muted">Suggested transfer</span></div><div class="settle-amt">${money(t.amount)}</div></div>`).join('')+(ts.length>4?`<button class="small-btn" data-page="settlements" style="margin-top:10px">See all ${ts.length} transfers</button>`:''):'<div class="empty">Everyone is settled up 🎉</div>';
+  // members
+  const act=activeMembers();
+  $('memberCount').textContent=`${act.length} ${act.length===1?'member':'members'}`;
+  $('miniMembers').innerHTML=!loaded?loadingHTML:ms.map(m=>{const b=bs[m.id]||0;const pill=m.active===false?'<span class="pill mute">Moved out</span>':b<-0.009?`<span class="pill neg">Owes ${money(-b)}</span>`:b>0.009?`<span class="pill">Gets ${money(b)}</span>`:'<span class="pill mute">Settled</span>';return `<div class="activity"><div class="mini-avatar">${esc(initials(m.name))}</div><div class="activity-info"><b>${esc(m.name)}${m.id===me?'<span class="you">you</span>':''}</b><small>Room ${esc(m.room)}</small></div>${pill}</div>`}).join('');
+}
+
+function renderExpenses(){
+  setOptions($('expPayer'),'<option value="all">Anyone paid</option>'+members().map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join(''));
+  const q=$('expSearch').value.trim().toLowerCase(),cat=$('expCat').value,payer=$('expPayer').value;
+  const rows=expenses().filter(e=>inPeriod(e.date)&&(cat==='all'||e.category===cat)&&(payer==='all'||e.paidBy===payer)&&(!q||[e.title,e.note,e.category,member(e.paidBy).name].join(' ').toLowerCase().includes(q))).sort(byDateDesc);
+  const body=$('expenseRows');
+  if(!loaded){body.innerHTML=`<tr><td colspan="6">${loadingHTML}</td></tr>`;$('expenseFoot').innerHTML='';return}
+  body.innerHTML=rows.length?rows.map(e=>`<tr class="click" data-act="edit-expense" data-id="${esc(e.id)}"><td><div class="person"><span class="activity-icon">${catIcon(e.category)}</span><div style="min-width:0"><b>${esc(e.title)}</b><div class="muted" style="font-size:11px">${esc(e.category)}${e.note?' · '+esc(e.note):''}</div></div></div></td><td>${esc(member(e.paidBy).name)}</td><td style="white-space:nowrap">${fmtDate(e.date)}</td><td><span class="pill ${e.shares?'warn':''}">${esc(splitLabel(e))}</span></td><td class="num"><b>${money(e.amount)}</b></td><td><div class="row-actions"><button class="act" data-act="edit-expense" data-id="${esc(e.id)}" aria-label="Edit ${esc(e.title)}">${ic('edit')}</button><button class="act del" data-act="del-expense" data-id="${esc(e.id)}" aria-label="Delete ${esc(e.title)}">${ic('trash')}</button></div></td></tr>`).join(''):`<tr><td colspan="6"><div class="empty">${expenses().length?'No expenses match these filters.':'No expenses yet. Add the first shared bill to get started.'}</div></td></tr>`;
+  const tot=rows.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  $('expenseFoot').innerHTML=`<span>${rows.length} ${rows.length===1?'expense':'expenses'} · ${esc(periodText())}</span><span>Total <b>${money(tot)}</b></span>`;
+}
+
+function renderElectricity(){
+  const st=settings(),el=elec();
+  $('cycleTitle').textContent=`${monthLabel(st.cycle)||'This cycle'}’s power report`;
+  $('cycleSub').textContent=`${money(el.rate)} per unit · ${money(el.fixed)} fixed charge${el.rows.length?` split across ${el.rows.length} ${el.rows.length===1?'room':'rooms'}`:''}`;
+  $('electricTotal').textContent=money(el.total);
+  $('electricUnits').textContent=`${el.units.toLocaleString('en-IN')} units this cycle`;
+  $('calcNotice').textContent=`Units used = current reading − previous reading. Room cost = units × ${money(el.rate)}. The ${money(el.fixed)} fixed charge is split equally across rooms with readings${el.rows.length?` (${money(el.fixedEach)} each)`:''}. Start a new cycle when the next bill period begins.`;
+  if(!loaded){$('roomCards').innerHTML=loadingHTML;$('meterRows').innerHTML=`<tr><td colspan="6">${loadingHTML}</td></tr>`;return}
+  $('roomCards').innerHTML=el.rows.length?el.rows.map(r=>{const occ=members().filter(m=>String(m.room).trim().toLowerCase()===String(r.room).trim().toLowerCase()).map(m=>m.name.split(' ')[0]);return `<button class="room" data-act="edit-meter" data-id="${esc(r.id)}"><span class="room-top">Room ${esc(r.room)}${ic('bolt')}</span><strong>${r.units.toLocaleString('en-IN')} <small>units</small></strong><span class="meta">${occ.length?esc(occ.join(', ')):'No roommate assigned'}</span><div class="bill">${money(r.bill)}</div><div class="usage"><i style="width:${el.maxUnits?Math.round(r.units/el.maxUnits*100):0}%"></i></div></button>`}).join(''):'<div class="empty" style="grid-column:1/-1">No meter readings yet.<br><button class="small-btn" data-act="new-meter" style="margin-top:10px">＋ Add the first reading</button></div>';
+  $('meterRows').innerHTML=el.rows.length?el.rows.map(r=>`<tr class="click" data-act="edit-meter" data-id="${esc(r.id)}"><td><b>Room ${esc(r.room)}</b></td><td class="num">${Number(r.previous).toLocaleString('en-IN')}</td><td class="num">${Number(r.current).toLocaleString('en-IN')}</td><td class="num">${r.units.toLocaleString('en-IN')}</td><td class="num"><b>${money(r.bill)}</b></td><td><div class="row-actions"><button class="act" data-act="edit-meter" data-id="${esc(r.id)}" aria-label="Edit room ${esc(r.room)}">${ic('edit')}</button><button class="act del" data-act="del-meter" data-id="${esc(r.id)}" aria-label="Delete room ${esc(r.room)} reading">${ic('trash')}</button></div></td></tr>`).join(''):'<tr><td colspan="6"><div class="empty">Readings you add will show here with each room’s bill.</div></td></tr>';
+}
+
+function renderSettlements(){
+  const bs=balances(),ts=transfers(),me=meId(),net=me?(bs[me]||0):0,pays=payments().sort(byDateDesc);
+  const paid=pays.reduce((s,p)=>s+(Number(p.amount)||0),0);
+  $('settleStats').innerHTML=loaded?[
+    statCard('Your net balance',(net>0.009?'+':net<-0.009?'−':'')+money(Math.abs(net)),net>=0?'arrowUp':'arrowDown',net>0.009?'You are owed':net<-0.009?'You owe':'You’re all square',net>0.009?'up':net<-0.009?'down':''),
+    statCard('Transfers needed',String(ts.length),'swap','To settle the group'),
+    statCard('Payments recorded',money(paid),'check',`${pays.length} ${pays.length===1?'payment':'payments'} so far`)
+  ].join(''):'';
+  $('settlementRows').innerHTML=!loaded?loadingHTML:ts.length?ts.map(t=>{const to=member(t.to);return `<div class="settle-row"><div class="mini-avatar">${esc(initials(member(t.from).name))}</div><div class="settle-text"><b>${esc(member(t.from).name)}${t.from===me?'<span class="you">you</span>':''} pays ${esc(to.name)}${t.to===me?'<span class="you">you</span>':''}</b><span class="muted">UPI · ${esc(to.upi||'UPI ID not set')}</span></div><div class="settle-amt">${money(t.amount)}</div><button class="small-btn" data-act="pay" data-from="${esc(t.from)}" data-to="${esc(t.to)}" data-amount="${t.amount}">Pay</button></div>`}).join(''):`<div class="empty"><div style="font-size:28px">🎉</div>${members().length?'All settled! No transfers needed.':'Add roommates and expenses to see who pays whom.'}</div>`;
+  $('balanceRows').innerHTML=!loaded?loadingHTML:members().length?members().map(m=>{const b=bs[m.id]||0;return `<div class="settle-row"><div class="mini-avatar">${esc(initials(m.name))}</div><div class="settle-text"><b>${esc(m.name)}${m.id===me?'<span class="you">you</span>':''}</b><span class="muted">Room ${esc(m.room)}${m.active===false?' · moved out':''}</span></div><div class="settle-amt ${b>0.009?'up':b<-0.009?'down':''}">${b>0.009?'+':b<-0.009?'−':''}${money(Math.abs(b))}</div></div>`}).join(''):'<div class="empty">No roommates yet.</div>';
+  $('payCount').textContent=`${pays.length} ${pays.length===1?'payment':'payments'}`;
+  $('paymentRows').innerHTML=!loaded?loadingHTML:pays.length?pays.map(p=>`<div class="settle-row"><div class="mini-avatar">${esc(initials(member(p.from).name))}</div><div class="settle-text"><b>${esc(member(p.from).name)} → ${esc(member(p.to).name)}</b><span class="muted">${esc(p.method||'UPI')} · ${fmtDate(p.date)}</span></div><div class="settle-amt">${money(p.amount)}</div><button class="act del" data-act="del-payment" data-id="${esc(p.id)}" aria-label="Delete this payment">${ic('trash')}</button></div>`).join(''):'<div class="empty">Payments you record will show here.</div>';
+}
+
+function renderMembers(){
+  const st=settings(),bs=balances(),me=meId(),ms=members(),act=activeMembers();
+  $('householdName').textContent=st.household;
+  $('memberCount2').textContent=`${act.length} ${act.length===1?'member':'members'}`;
+  $('sampleNotice').hidden=!st.sample||!ms.length;
+  $('memberRows').innerHTML=!loaded?`<tr><td colspan="5">${loadingHTML}</td></tr>`:ms.length?ms.map(m=>{const b=bs[m.id]||0;return `<tr class="click" data-act="edit-member" data-id="${esc(m.id)}"><td><div class="person"><div class="mini-avatar">${esc(initials(m.name))}</div><div><b>${esc(m.name)}</b>${m.id===me?'<span class="you">you</span>':''}${m.active===false?' <span class="pill mute">Moved out</span>':''}</div></div></td><td>${esc(m.room)}</td><td>${m.upi?esc(m.upi):'<span class="muted">Not set</span>'}</td><td class="num ${b>0.009?'up':b<-0.009?'down':''}"><b>${b>0.009?'+':b<-0.009?'−':''}${money(Math.abs(b))}</b></td><td><div class="row-actions"><button class="act" data-act="edit-member" data-id="${esc(m.id)}" aria-label="Edit ${esc(m.name)}">${ic('edit')}</button></div></td></tr>`}).join(''):'<tr><td colspan="5"><div class="empty">No roommates yet. Add everyone who shares the bills.</div></td></tr>';
+  const pill=$('modePill'),txt=$('modeText');
+  if(mode==='shared'){pill.textContent=readOnly?'View only':'Shared';pill.className='pill'+(readOnly?' mute':'');txt.textContent=readOnly?'You can see this household’s bills and balances. To add or change entries, ask the owner to give you Contributor or Editor access.':'Everyone you share this page with sees the same household, updated live. Give roommates Contributor or Editor access so they can add their own expenses and payments.'}
+  else if(mode==='local'){pill.textContent='This device';pill.className='pill warn';txt.textContent='This copy saves in this browser only. Open the page in Claude while signed in to keep one shared household that all your roommates can see and update.'}
+  else{pill.textContent='Connecting';pill.className='pill mute';txt.textContent='Connecting to your shared household…'}
+  $('loadSampleBtn').hidden=ms.length>0;
+}
+
+function renderReports(){
+  const ex=expenses().filter(e=>inPeriod(e.date)),total=ex.reduce((s,e)=>s+(Number(e.amount)||0),0),act=activeMembers(),el=elec();
+  $('reportSub').textContent=`Where your shared money went · ${periodText()}`;
+  $('catSub').textContent=periodText();
+  $('reportStats').innerHTML=[
+    statCard('Total spend',money(total),'wallet',periodText()),
+    statCard('Average per person',money(total/Math.max(1,act.length)),'users',`${act.length} active ${act.length===1?'member':'members'}`),
+    statCard('Expense entries',String(ex.length),'receipt',periodText()),
+    statCard('Electricity units',el.units.toLocaleString('en-IN'),'bolt',`${monthLabel(settings().cycle)} cycle`)
+  ].join('');
+  const cats={};ex.forEach(e=>{cats[e.category]=(cats[e.category]||0)+(Number(e.amount)||0)});
+  const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  $('categoryBars').innerHTML=!loaded?loadingHTML:sorted.length?sorted.map(([c,v])=>`<div class="hbar"><div class="hbar-top"><b>${catIcon(c)} ${esc(c)}</b><span>${money(v)} · ${Math.round(v/Math.max(1,total)*100)}%</span></div><div class="hbar-track"><i style="width:${(v/Math.max(1,total)*100).toFixed(1)}%"></i></div></div>`).join(''):'<div class="empty">No expenses in this period.</div>';
+  const paid={},share={};ex.forEach(e=>{paid[e.paidBy]=(paid[e.paidBy]||0)+(Number(e.amount)||0);const sh=sharesOf(e);for(const k in sh)share[k]=(share[k]||0)+sh[k]});
+  const ms=members().filter(m=>paid[m.id]||share[m.id]);const mx=Math.max(1,...ms.map(m=>Math.max(paid[m.id]||0,share[m.id]||0)));
+  $('memberBars').innerHTML=!loaded?loadingHTML:ms.length?ms.map(m=>{const p=paid[m.id]||0,s=share[m.id]||0;return `<div class="hbar"><div class="hbar-top"><b>${esc(m.name)}</b><span>Paid ${money(p)} · Share ${money(s)}</span></div><div class="hbar-track"><i style="width:${(p/mx*100).toFixed(1)}%"></i></div><div class="hbar-track" style="margin-top:4px;height:5px"><i style="width:${(s/mx*100).toFixed(1)}%;background:var(--muted);opacity:.45"></i></div></div>`}).join('')+'<div class="footer-note">Top bar: what they paid. Thin bar: their fair share of the bills.</div>':'<div class="empty">No expenses in this period.</div>';
+}
+
+/* ---------- Activity & "viewing as" ---------- */
+function events(){
+  const ev=[];
+  expenses().forEach(e=>ev.push({t:e.updatedAt||e.createdAt||parseISO(e.date).getTime(),icon:catIcon(e.category),title:e.title,sub:`${member(e.paidBy).name} paid ${money(e.amount)}`,act:'edit-expense',id:e.id}));
+  payments().forEach(p=>ev.push({t:p.createdAt||parseISO(p.date).getTime(),icon:'💸',title:`${member(p.from).name} paid ${member(p.to).name}`,sub:`${money(p.amount)} · ${p.method||'UPI'}`,page:'settlements'}));
+  meters().forEach(m=>{if(m.updatedAt)ev.push({t:m.updatedAt,icon:'⚡',title:`Room ${m.room} meter reading`,sub:`Now at ${Number(m.current).toLocaleString('en-IN')}`,act:'edit-meter',id:m.id})});
+  return ev.sort((a,b)=>b.t-a.t).slice(0,12);
+}
+function renderNotifs(){
+  const seen=Number($('notifPop').dataset.seen||0),ev=events();
+  $('notifPop').innerHTML='<h4>Recent activity</h4>'+(ev.length?ev.map(x=>`<button class="pop-item" ${x.act?`data-act="${x.act}" data-id="${esc(x.id)}"`:`data-page="${x.page}"`}><span class="activity-icon" style="width:34px;height:34px">${x.icon}</span><span class="t"><b>${esc(x.title)}</b><small>${esc(x.sub)} · ${ago(x.t)}</small></span>${x.t>seen?'<span class="new" aria-label="New"></span>':''}</button>`).join(''):'<div class="empty">Nothing yet. New expenses, payments and readings show up here.</div>');
+}
+function renderMeMenu(){
+  const me=meId(),ms=members();
+  $('mePop').innerHTML='<h4>Who are you?</h4><div class="pop-note">Pick yourself so “You owe” and “You receive” show your numbers. This is saved on this device only.</div>'+(ms.length?ms.map(m=>`<button class="pop-item" data-act="set-me" data-id="${esc(m.id)}"><span class="mini-avatar">${esc(initials(m.name))}</span><span class="t"><b>${esc(m.name)}</b><small>Room ${esc(m.room)}</small></span>${m.id===me?ic('check'):''}</button>`).join(''):'<div class="empty">Add roommates first.</div>');
+}
+function closePops(){['notifPop','mePop'].forEach(id=>{$(id).hidden=true});$('bellBtn').setAttribute('aria-expanded','false');$('avatarBtn').setAttribute('aria-expanded','false')}
+
+/* ---------- Navigation ---------- */
+const PAGES={dashboard:'Overview',expenses:'Expenses',electricity:'Electricity',settlements:'Settlements',roommates:'Roommates',reports:'Reports'};
+let currentPage='';
+function go(p,fromHash){
+  if(!PAGES[p])p='dashboard';
+  if(p!==currentPage){currentPage=p;document.querySelectorAll('.page').forEach(s=>{s.hidden=s.id!=='page-'+p});window.scrollTo(0,0)}
+  document.querySelectorAll('[data-page]').forEach(b=>{if(b.classList.contains('nav')||b.closest('.nav-mobile'))b.classList.toggle('active',b.dataset.page===p)});
+  $('crumb').textContent=PAGES[p];
+  if(!fromHash&&location.hash.slice(1)!==p){try{location.hash=p}catch(e){}}
+}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1),true));
+function openDrawer(){$('sidebar').classList.add('open');$('scrim').hidden=false}
+function closeDrawer(){$('sidebar').classList.remove('open');$('scrim').hidden=true}
+
+/* ---------- Modals ---------- */
+let confirmResolve=null,lastFocus=null;
+function openModal(id){lastFocus=document.activeElement;closePops();const m=$(id);m.hidden=false;document.body.classList.add('modal-open');setTimeout(()=>{const f=m.querySelector('[data-autofocus]')||m.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([readonly]),select,textarea,button.primary');if(f)f.focus()},40)}
+function closeModal(id){const m=$(id);if(!m||m.hidden)return;m.hidden=true;if(id==='confirmModal'&&confirmResolve){const r=confirmResolve;confirmResolve=null;r(false)}if(!document.querySelector('.modal-back:not([hidden])'))document.body.classList.remove('modal-open');if(lastFocus&&lastFocus.focus&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}}
+function confirmBox(title,body,okLabel){$('confirmTitle').textContent=title;$('confirmBody').textContent=body;$('confirmOk').textContent=okLabel||'Confirm';openModal('confirmModal');return new Promise(r=>{confirmResolve=r})}
+$('confirmOk').addEventListener('click',()=>{const r=confirmResolve;confirmResolve=null;closeModal('confirmModal');if(r)r(true)});
+function memberOptions(list,sel){return list.map(m=>`<option value="${esc(m.id)}" ${m.id===sel?'selected':''}>${esc(m.name)}${m.active===false?' (moved out)':''}</option>`).join('')}
+function requireMembers(){if(!members().length){toast('Add a roommate first, then you can log bills.');openMember();return false}return true}
+
+/* Expense */
+function openExpense(id){
+  if(!requireMembers())return;
+  const e=id?S.expenses[id]:null;if(id&&!e){toast('That expense was deleted.');return}
+  const f=$('expenseForm');f.reset();
+  $('expenseTitle').textContent=e?'Edit expense':'Add an expense';$('exSave').textContent=e?'Save changes':'Save expense';
+  $('exId').value=id||'';$('exTitle').value=e?e.title:'';$('exAmount').value=e?e.amount:'';
+  $('exCat').value=e&&CATS[e.category]?e.category:'Groceries';
+  const ms=members(),payer=e?e.paidBy:meId();
+  $('exPaidBy').innerHTML=memberOptions(e?ms:activeMembers().length?activeMembers():ms,payer);
+  $('exDate').value=e?e.date:todayISO();$('exNote').value=e?(e.note||''):'';
+  const hasShares=!!(e&&e.shares&&Object.keys(e.shares).length);
+  $('usageOpt').hidden=!hasShares;
+  const act=activeMembers().map(m=>m.id);
+  const parts=e&&Array.isArray(e.participants)?e.participants:act;
+  const everyone=act.length===parts.length&&act.every(x=>parts.includes(x));
+  (hasShares?$('exSplitUsage'):everyone?$('exSplitAll'):$('exSplitSome')).checked=true;
+  const chipList=ms.filter(m=>m.active!==false||parts.includes(m.id));
+  $('participants').innerHTML=chipList.map(m=>`<label class="chip-check"><input type="checkbox" name="participants" value="${esc(m.id)}" ${parts.includes(m.id)?'checked':''}><span>${esc(m.name)}</span></label>`).join('');
+  $('exDelete').hidden=!e;
+  updateSplit();openModal('expenseModal');
+}
+function updateSplit(){
+  const f=$('expenseForm'),split=f.querySelector('input[name=split]:checked').value,amt=Number($('exAmount').value)||0;
+  $('participantsField').hidden=split!=='some';
+  let txt='';
+  if(split==='usage'){const e=S.expenses[$('exId').value];const sh=e?sharesOf(Object.assign({},e,{amount:amt})):{};txt=Object.keys(sh).map(k=>`${esc(member(k).name)} ${money(sh[k])}`).join(' · ')||'—'}
+  else{const n=split==='all'?activeMembers().length:f.querySelectorAll('input[name=participants]:checked').length;txt=!amt?'Enter an amount to see each person’s share.':n?`${money(amt/n)} each · ${n} ${n===1?'person':'people'}`:'Pick at least one person to share this.'}
+  $('splitPreview').innerHTML=txt;
+}
+$('expenseForm').addEventListener('input',updateSplit);$('expenseForm').addEventListener('change',updateSplit);
+$('expenseForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const f=ev.target,id=$('exId').value,old=id?S.expenses[id]:null;
+  const title=$('exTitle').value.trim(),amount=r2($('exAmount').value),date=$('exDate').value,split=f.querySelector('input[name=split]:checked').value;
+  if(!title){toast('Add what the expense was for.');$('exTitle').focus();return}
+  if(!(amount>0)){toast('Enter an amount above ₹0.');$('exAmount').focus();return}
+  if(!date){toast('Pick the date it was paid.');$('exDate').focus();return}
+  let participants=null,shares=null;
+  if(split==='all')participants=activeMembers().map(m=>m.id);
+  else if(split==='some'){participants=[...f.querySelectorAll('input[name=participants]:checked')].map(i=>i.value);if(!participants.length){toast('Pick at least one person to share this.');return}}
+  else{shares=old&&old.shares?Object.assign({},old.shares):null;participants=shares?Object.keys(shares):activeMembers().map(m=>m.id)}
+  const doc={title,amount,category:$('exCat').value,paidBy:$('exPaidBy').value,date,note:$('exNote').value.trim(),participants,shares,createdAt:old&&old.createdAt||Date.now(),updatedAt:Date.now()};
+  try{await put('expenses',id||gid('e'),doc);closeModal('expenseModal');toast(old?'Expense updated. Balances recalculated.':'Expense added. Balances updated!')}catch(e){}
+});
+$('exDelete').addEventListener('click',()=>deleteExpense($('exId').value,true));
+async function deleteExpense(id,fromModal){
+  const e=S.expenses[id];if(!e)return;
+  const ok=await confirmBox('Delete this expense?',`“${e.title}” (${money(e.amount)}) will be removed and everyone’s balance recalculated.`,'Delete expense');
+  if(!ok)return;
+  try{await del('expenses',id);if(fromModal)closeModal('expenseModal');toast('Expense deleted.')}catch(err){}
+}
+
+/* Meter */
+function openMeter(id){
+  const m=id?S.meters[id]:null;if(id&&!m){toast('That reading was deleted.');return}
+  const st=settings();$('meterForm').reset();
+  $('meterTitle').textContent=m?`Room ${m.room} reading`:'Add meter reading';
+  $('mId').value=id||'';$('mRoom').value=m?m.room:'';$('mPrev').value=m?m.previous:'';$('mCur').value=m?m.current:'';
+  $('mRate').value=st.rate;$('mFixed').value=st.fixed;$('mDelete').hidden=!m;
+  const rooms=[...new Set(members().filter(x=>x.active!==false).map(x=>String(x.room)).concat(meters().map(x=>String(x.room))))].filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  $('roomList').innerHTML=rooms.map(r=>`<option value="${esc(r)}"></option>`).join('');
+  if(!m&&rooms.length){const free=rooms.find(r=>!meters().some(x=>String(x.room).toLowerCase()===r.toLowerCase()));if(free)$('mRoom').value=free}
+  updateMeterPreview();openModal('meterModal');
+}
+function findMeterByRoom(room){const n=String(room||'').trim().toLowerCase();return meters().find(x=>String(x.room).trim().toLowerCase()===n)}
+$('mRoom').addEventListener('change',()=>{if($('mId').value)return;const ex=findMeterByRoom($('mRoom').value);if(ex){$('mPrev').value=ex.previous;$('mCur').value=ex.current;toast(`Room ${ex.room} already has a reading. Update the current number.`)}updateMeterPreview()});
+function updateMeterPreview(){
+  const p=Number($('mPrev').value),c=Number($('mCur').value),rate=Number($('mRate').value)||0;
+  if($('mPrev').value===''||$('mCur').value===''){$('meterPreview').textContent='Enter both readings to see the units used.';return}
+  if(c<p){$('meterPreview').textContent='The current reading is lower than the previous one. Check the numbers.';return}
+  const u=r2(c-p);$('meterPreview').textContent=`${u.toLocaleString('en-IN')} units × ${money(rate)} = ${money(u*rate)}, plus this room’s part of the fixed charge.`;
+}
+['mPrev','mCur','mRate','mFixed'].forEach(i=>$(i).addEventListener('input',updateMeterPreview));
+$('meterForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const room=$('mRoom').value.trim(),prev=Number($('mPrev').value),cur=Number($('mCur').value),rate=Number($('mRate').value),fixed=Number($('mFixed').value);
+  if(!room){toast('Enter the room number.');$('mRoom').focus();return}
+  if($('mPrev').value===''||$('mCur').value===''||prev<0||cur<0){toast('Enter both meter readings.');return}
+  if(cur<prev){toast('Current reading can’t be lower than the previous reading.');$('mCur').focus();return}
+  if(!(rate>=0)||!(fixed>=0)||$('mRate').value===''||$('mFixed').value===''){toast('Enter the rate per unit and fixed charge (0 is fine).');return}
+  let id=$('mId').value;const clash=findMeterByRoom(room);
+  if(!id&&clash)id=clash.id;
+  if(id&&clash&&clash.id!==id){toast(`Room ${clash.room} already has a reading. Edit that one instead.`);return}
+  try{
+    await put('meters',id||gid('m'),{room,previous:r2(prev),current:r2(cur),updatedAt:Date.now()});
+    const st=settings();if(st.rate!==r2(rate)||st.fixed!==r2(fixed)||!S.settings.household)await put('settings','household',Object.assign({},st,{rate:r2(rate),fixed:r2(fixed)}));
+    closeModal('meterModal');toast('Meter reading saved!');
+  }catch(e){}
+});
+$('mDelete').addEventListener('click',()=>deleteMeter($('mId').value,true));
+async function deleteMeter(id,fromModal){
+  const m=S.meters[id];if(!m)return;
+  if(!await confirmBox(`Delete room ${m.room}’s reading?`,'The room drops out of this cycle’s electricity bill. Expenses you already added stay as they are.','Delete reading'))return;
+  try{await del('meters',id);if(fromModal)closeModal('meterModal');toast('Reading deleted.')}catch(e){}
+}
+async function newCycle(){
+  const ms=meters();if(!ms.length){toast('Add meter readings first.');return}
+  const st=settings(),now=monthKey(new Date()),next=validMonth(st.cycle)&&st.cycle>=now?shiftMonth(st.cycle,1):now;
+  if(!await confirmBox('Start a new billing cycle?',`Each room’s current reading becomes its starting reading for ${monthLabel(next)}. Add this cycle’s bill to expenses first if you haven’t yet.`,'Start new cycle'))return;
+  try{for(const m of ms)await put('meters',m.id,{room:m.room,previous:Number(m.current)||0,current:Number(m.current)||0,updatedAt:Date.now()});await put('settings','household',Object.assign({},st,{cycle:next}));toast(`${monthLabel(next)} cycle started.`)}catch(e){}
+}
+
+/* Electricity → expense */
+function openElec(){
+  if(!requireMembers())return;
+  const el=elec();if(!el.rows.length){toast('Add meter readings first.');openMeter();return}
+  if(!(el.total>0)){toast('No units used yet this cycle.');return}
+  const {shares,unassigned}=elecShares(),st=settings();
+  $('elTitle').value=`${monthLabel(st.cycle)} electricity`;
+  $('elPaidBy').innerHTML=memberOptions(activeMembers().length?activeMembers():members(),meId());
+  $('elDate').value=todayISO();
+  $('elecShares').innerHTML=Object.keys(shares).map(k=>`<div class="settle-row"><div class="mini-avatar">${esc(initials(member(k).name))}</div><div class="settle-text"><b>${esc(member(k).name)}</b><span class="muted">Room ${esc(member(k).room)}</span></div><div class="settle-amt">${money(shares[k])}</div></div>`).join('')+`<div class="settle-row"><div class="settle-text"><b>Total</b></div><div class="settle-amt">${money(el.total)}</div></div>`;
+  $('elecNote').textContent=unassigned?`${money(unassigned)} belongs to rooms with no roommate assigned, so it’s split equally between everyone.`:'Shares include each room’s part of the fixed charge.';
+  openModal('elecModal');
+}
+$('elecForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const title=$('elTitle').value.trim(),date=$('elDate').value;if(!title||!date){toast('Add a title and the date paid.');return}
+  const el=elec(),{shares}=elecShares();
+  const doc={title,amount:r2(el.total),category:'Electricity',paidBy:$('elPaidBy').value,date,note:`${el.units} units at ${money(el.rate)}/unit + ${money(el.fixed)} fixed`,participants:Object.keys(shares),shares,createdAt:Date.now(),updatedAt:Date.now()};
+  try{await put('expenses',gid('e'),doc);closeModal('elecModal');toast('Electricity bill added to expenses.')}catch(e){}
+});
+
+/* Member */
+function openMember(id){
+  const m=id?S.members[id]:null;if(id&&!m){toast('That roommate was removed.');return}
+  $('memberForm').reset();
+  $('memberTitle').textContent=m?`Edit ${m.name}`:'Add roommate';$('mbSave').textContent=m?'Save changes':'Add member';
+  $('mbId').value=id||'';$('mbName').value=m?m.name:'';$('mbRoom').value=m?m.room:'';$('mbUpi').value=m?(m.upi||''):'';
+  $('mbActiveWrap').hidden=!m;$('mbMoved').checked=!!(m&&m.active===false);$('mbDelete').hidden=!m;
+  openModal('memberModal');
+}
+$('memberForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const id=$('mbId').value,old=id?S.members[id]:null,name=$('mbName').value.trim(),room=$('mbRoom').value.trim(),upi=$('mbUpi').value.trim();
+  if(!name){toast('Enter the roommate’s name.');$('mbName').focus();return}
+  if(!room){toast('Enter their room number.');$('mbRoom').focus();return}
+  if(upi&&!UPI_RE.test(upi)){toast('UPI IDs look like name@bank. Check this one, or leave it empty.');$('mbUpi').focus();return}
+  const doc={name,room,upi,active:old?!$('mbMoved').checked:true,createdAt:old&&old.createdAt||Date.now()};
+  const newId=id||gid('u');
+  try{await put('members',newId,doc);if(!LS.get('expency.me',null)&&!members().some(x=>x.id!==newId))LS.set('expency.me',newId);closeModal('memberModal');toast(old?'Roommate updated.':`${name} added to the household!`)}catch(e){}
+});
+$('mbDelete').addEventListener('click',async()=>{
+  const id=$('mbId').value,m=S.members[id];if(!m)return;
+  const refs=expenses().filter(e=>e.paidBy===id||Object.prototype.hasOwnProperty.call(sharesOf(e),id)).length+payments().filter(p=>p.from===id||p.to===id).length;
+  if(refs){toast(`${m.name} is on ${refs} ${refs===1?'record':'records'}. Tick “Moved out” instead so their history stays correct.`);$('mbMoved').focus();return}
+  if(!await confirmBox(`Remove ${m.name}?`,`${m.name} has no expenses or payments, so removing them won’t change any balance.`,'Remove roommate'))return;
+  try{await del('members',id);closeModal('memberModal');toast(`${m.name} removed.`)}catch(e){}
+});
+
+/* Payment */
+function openPay(from,to,amount){
+  if(!requireMembers())return;
+  if(members().length<2){toast('Add at least two roommates to record a payment.');return}
+  const ms=members();$('payForm').reset();
+  const f=from||meId()||ms[0].id,t=to||(ms.find(m=>m.id!==f)||ms[0]).id;
+  $('pFrom').innerHTML=memberOptions(ms,f);$('pTo').innerHTML=memberOptions(ms,t);
+  $('pAmount').value=amount?r2(amount):'';$('pMethod').value='UPI';$('pDate').value=todayISO();
+  $('pConfirmed').checked=false;$('pSave').disabled=true;
+  $('payTitle').textContent=to?`Pay ${member(t).name}`:'Record a payment';
+  updatePay();openModal('payModal');
+}
+function updatePay(){
+  const to=member($('pTo').value),amt=Number($('pAmount').value)||0,upi=($('pMethod').value==='UPI');
+  $('upiBox').hidden=!upi;
+  $('pUpi').value=to.upi||'No UPI ID saved for '+to.name;
+  const link=$('upiLink');
+  if(to.upi&&amt>0){link.hidden=false;link.href='upi://pay?pa='+encodeURIComponent(to.upi)+'&pn='+encodeURIComponent(to.name)+'&am='+amt.toFixed(2)+'&cu=INR&tn='+encodeURIComponent('Expency settlement')}
+  else link.hidden=true;
+  $('pSave').disabled=!$('pConfirmed').checked;
+}
+['pFrom','pTo','pAmount','pMethod','pConfirmed'].forEach(i=>{$(i).addEventListener('input',updatePay);$(i).addEventListener('change',updatePay)});
+$('payForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const from=$('pFrom').value,to=$('pTo').value,amount=r2($('pAmount').value),date=$('pDate').value;
+  if(from===to){toast('Pick two different people.');return}
+  if(!(amount>0)){toast('Enter an amount above ₹0.');$('pAmount').focus();return}
+  if(!date){toast('Pick the payment date.');return}
+  if(!$('pConfirmed').checked){toast('Tick the box once you’ve checked the payment went through.');return}
+  try{await put('payments',gid('p'),{from,to,amount,method:$('pMethod').value,date,createdAt:Date.now()});closeModal('payModal');toast(`Recorded: ${member(from).name} paid ${member(to).name} ${money(amount)}.`)}catch(e){}
+});
+async function deletePayment(id){
+  const p=S.payments[id];if(!p)return;
+  if(!await confirmBox('Delete this payment?',`${member(p.from).name} → ${member(p.to).name}, ${money(p.amount)}. Balances will go back to how they were before it.`,'Delete payment'))return;
+  try{await del('payments',id);toast('Payment deleted.')}catch(e){}
+}
+
+/* Household */
+$('renameForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();const v=$('hhName').value.trim();if(!v){toast('Enter a name for your household.');return}
+  try{await put('settings','household',Object.assign({},settings(),{household:v}));closeModal('renameModal');toast('Household renamed.')}catch(e){}
+});
+function sampleData(){
+  const all=['rahul','aman','priya','sneha'],t=s=>Date.parse(s+'T10:00:00+05:30');
+  return {
+    members:{rahul:{name:'Rahul',room:'101',upi:'rahul@okaxis',active:true,createdAt:1},aman:{name:'Aman',room:'102',upi:'aman@okicici',active:true,createdAt:2},priya:{name:'Priya',room:'103',upi:'priya@oksbi',active:true,createdAt:3},sneha:{name:'Sneha',room:'104',upi:'sneha@okhdfcbank',active:true,createdAt:4}},
+    expenses:{'e-sample-1':{title:'Monthly groceries',category:'Groceries',amount:2000,paidBy:'rahul',date:'2026-11-04',note:'Kitchen essentials',participants:all,shares:null,createdAt:t('2026-11-04'),updatedAt:t('2026-11-04')},
+      'e-sample-2':{title:'November Wi-Fi',category:'Wi-Fi',amount:800,paidBy:'aman',date:'2026-11-06',note:'Broadband bill',participants:all,shares:null,createdAt:t('2026-11-06'),updatedAt:t('2026-11-06')},
+      'e-sample-3':{title:'Electricity bill',category:'Electricity',amount:1500,paidBy:'priya',date:'2026-11-10',note:'Common bill',participants:all,shares:null,createdAt:t('2026-11-10'),updatedAt:t('2026-11-10')},
+      'e-sample-4':{title:'Cleaning supplies',category:'Cleaning',amount:400,paidBy:'sneha',date:'2026-11-12',note:'Monthly supplies',participants:all,shares:null,createdAt:t('2026-11-12'),updatedAt:t('2026-11-12')}},
+    meters:{'m-101':{room:'101',previous:1240,current:1390,updatedAt:t('2026-11-28')},'m-102':{room:'102',previous:980,current:1100,updatedAt:t('2026-11-28')},'m-103':{room:'103',previous:1550,current:1710,updatedAt:t('2026-11-28')},'m-104':{room:'104',previous:870,current:980,updatedAt:t('2026-11-28')}},
+    payments:{},
+    settings:{household:{household:'Flat 4B · The Green House',rate:7.5,fixed:100,cycle:'2026-11',sample:true}}
+  };
+}
+async function loadSample(){
+  if(members().length&&!await confirmBox('Load the sample household?','Sample roommates and bills will be added alongside what’s already here.','Load sample'))return;
+  const d=sampleData();if(members().length&&S.settings.household)d.settings={};
+  try{for(const c of COLLS)for(const id of Object.keys(d[c]))await put(c,id,d[c][id]);toast('Sample household loaded. Explore every page!');go('dashboard')}catch(e){}
+}
+async function eraseAll(sampleOnly){
+  const ok=await confirmBox(sampleOnly?'Clear the sample data?':'Erase all household data?',sampleOnly?'All sample roommates, bills, readings and payments will be removed so you can add your own household.':'Every roommate, expense, reading and payment will be deleted for everyone who uses this page. This can’t be undone.',sampleOnly?'Clear sample data':'Erase everything');
+  if(!ok)return;
+  try{for(const c of COLLS)for(const id of Object.keys(S[c]))await del(c,id);LS.set('expency.me',null);toast(sampleOnly?'Sample data cleared. Add your first roommate to begin.':'All data erased.');go('dashboard')}catch(e){}
+}
+
+/* CSV export */
+function csvCell(v){if(typeof v==='number')return String(v);let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+const toCSV=rows=>rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+async function exportCSV(kind){
+  let csv,name;
+  if(kind==='settlements'){
+    const bs=balances(),paid={},share={},sent={},recv={};
+    expenses().forEach(e=>{paid[e.paidBy]=(paid[e.paidBy]||0)+(Number(e.amount)||0);const sh=sharesOf(e);for(const k in sh)share[k]=(share[k]||0)+sh[k]});
+    payments().forEach(p=>{sent[p.from]=(sent[p.from]||0)+(Number(p.amount)||0);recv[p.to]=(recv[p.to]||0)+(Number(p.amount)||0)});
+    const rows=[['Member','Room','UPI ID','Paid for bills (INR)','Fair share (INR)','Payments sent (INR)','Payments received (INR)','Net balance (INR)']];
+    members().forEach(m=>rows.push([m.name,m.room,m.upi||'',r2(paid[m.id]),r2(share[m.id]),r2(sent[m.id]),r2(recv[m.id]),r2(bs[m.id])]));
+    rows.push([]);rows.push(['Suggested transfer from','To','Amount (INR)']);transfers().forEach(t=>rows.push([member(t.from).name,member(t.to).name,t.amount]));
+    rows.push([]);rows.push(['Payment date','From','To','Amount (INR)','Method']);payments().sort(byDateDesc).forEach(p=>rows.push([p.date,member(p.from).name,member(p.to).name,r2(p.amount),p.method||'UPI']));
+    csv=toCSV(rows);name='expency-settlements.csv';
+  }else{
+    const rows=[['Date','Title','Category','Amount (INR)','Paid by','Split','Note']];
+    expenses().filter(e=>inPeriod(e.date)).sort(byDateDesc).forEach(e=>rows.push([e.date,e.title,e.category,r2(e.amount),member(e.paidBy).name,splitLabel(e),e.note||'']));
+    csv=toCSV(rows);name=`expency-expenses-${period==='all'?'all-months':period}.csv`;
+  }
+  if(downloads){
+    try{const r=await downloads.save({filename:name,data:csv});if(r&&r.status==='saved')toast('CSV report saved.');return}
+    catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='rate_limited'){toast('A save prompt is already open.');return}}
+  }
+  $('csvText').value=csv;openModal('csvModal');
+}
+
+/* Copy */
+async function copyFrom(id){
+  const el=$(id);const text=el.value;
+  try{await navigator.clipboard.writeText(text);toast('Copied to clipboard.')}
+  catch(e){el.focus();el.select();try{document.execCommand('copy');toast('Copied to clipboard.')}catch(e2){toast('Text selected. Press Ctrl+C (or long-press) to copy.')}}
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click',ev=>{
+  const back=ev.target.classList&&ev.target.classList.contains('modal-back')?ev.target:null;
+  if(back){closeModal(back.id);return}
+  if(!ev.target.closest('.pop-wrap'))closePops();
+  const pg=ev.target.closest('[data-page]');
+  if(pg){ev.preventDefault();closePops();closeDrawer();go(pg.dataset.page);return}
+  const a=ev.target.closest('[data-act]');if(!a)return;
+  const id=a.dataset.id;
+  switch(a.dataset.act){
+    case 'close':closeModal(a.closest('.modal-back').id);break;
+    case 'drawer-open':openDrawer();break;
+    case 'drawer-close':closeDrawer();break;
+    case 'new-expense':closeDrawer();closePops();openExpense();break;
+    case 'edit-expense':closePops();openExpense(id);break;
+    case 'del-expense':ev.stopPropagation();deleteExpense(id);break;
+    case 'new-meter':closePops();openMeter();break;
+    case 'edit-meter':closePops();openMeter(id);break;
+    case 'del-meter':ev.stopPropagation();deleteMeter(id);break;
+    case 'post-elec':openElec();break;
+    case 'new-cycle':newCycle();break;
+    case 'new-member':openMember();break;
+    case 'edit-member':openMember(id);break;
+    case 'pay':openPay(a.dataset.from,a.dataset.to,Number(a.dataset.amount));break;
+    case 'new-payment':openPay();break;
+    case 'del-payment':deletePayment(id);break;
+    case 'export':exportCSV(a.dataset.kind);break;
+    case 'rename':$('hhName').value=settings().household;openModal('renameModal');break;
+    case 'load-sample':loadSample();break;
+    case 'clear-sample':eraseAll(true);break;
+    case 'erase-all':eraseAll(false);break;
+    case 'copy':copyFrom(a.dataset.target);break;
+    case 'set-me':LS.set('expency.me',id);closePops();render();toast(`Showing balances for ${member(id).name}.`);break;
+    case 'toggle-notif':{const p=$('notifPop'),open=p.hidden;closePops();if(open){p.dataset.seen=String(LS.get('expency.seen',0));renderNotifs();p.hidden=false;$('bellBtn').setAttribute('aria-expanded','true');LS.set('expency.seen',Date.now());$('bellDot').hidden=true}break}
+    case 'toggle-me':{const p=$('mePop'),open=p.hidden;closePops();if(open){renderMeMenu();p.hidden=false;$('avatarBtn').setAttribute('aria-expanded','true')}break}
+  }
+});
+document.addEventListener('keydown',ev=>{
+  if(ev.key!=='Escape')return;
+  const open=[...document.querySelectorAll('.modal-back:not([hidden])')].pop();
+  if(open){closeModal(open.id);return}
+  closePops();closeDrawer();
+});
+$('monthFilter').addEventListener('change',()=>{period=$('monthFilter').value;LS.set('expency.period',period);render()});
+['expSearch','expCat','expPayer'].forEach(i=>$(i).addEventListener('input',renderExpenses));
+$('expCat').innerHTML='<option value="all">All categories</option>'+Object.keys(CATS).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+$('exCat').innerHTML=Object.keys(CATS).map(c=>`<option value="${esc(c)}">${CATS[c]} ${esc(c)}</option>`).join('');
+
+/* ---------- Boot ---------- */
+go(location.hash.slice(1)||'dashboard',!location.hash);
+render();
+(async function boot(){
+  const cl=window.claude,has=cl&&typeof cl.use==='function';
+  if(has){cl.use('downloads').then(d=>{downloads=d}).catch(()=>{})}
+  let db=null;
+  if(has){try{db=await cl.use('db')}catch(e){db=null}}
+  if(!db){startLocal('');return}
+  startShared(db);
+  try{const u=await cl.use('user');if(u){const c=await u.can('data.write');if(c===false){readOnly=true;render()}}}catch(e){}
+})();
+})();
+</script>
+
+</body></html>
